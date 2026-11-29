@@ -58,7 +58,7 @@ import {
   type StoryProgress,
 } from '../../game/story.ts'
 import { endingCues } from '../../game/audio.ts'
-import { playVoiceCue, unlockAudio } from '../../game/audioEngine.ts'
+import { getAudioSnapshot, playVoiceCue, unlockAudio } from '../../game/audioEngine.ts'
 import { TUTORIAL_SECTIONS } from '../../tutorial/index.ts'
 import { isSectionComplete, loadProgress } from '../../tutorial/progress.ts'
 
@@ -194,6 +194,10 @@ export default function Game() {
   )
 
   const playOpeningVoice = useCallback(() => {
+    const audio = getAudioSnapshot()
+    if (audio.muted || audio.voice <= 0) return
+    if (bootVoicePlayed.current) return
+
     bootVoicePlayed.current = true
     unlockAudio()
     const opening = stageOpenBeat('lss-relay')

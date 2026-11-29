@@ -1,4 +1,11 @@
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
+import {
+  getAudioSnapshot,
+  setAudioPrefs,
+  subscribeAudio,
+  unlockAudio,
+} from '../../game/audioEngine.ts'
+import { DEFAULT_AUDIO } from '../../game/audio.ts'
 import { SHIP_INTELLIGENCE, SHIP_NAME, SHIP_SYSTEMS } from '../../game/ship.ts'
 
 interface BootOverlayProps {
@@ -22,6 +29,27 @@ export default function BootOverlay({
   showManualCue,
 }: BootOverlayProps) {
   const [exiting, setExiting] = useState(false)
+  const audio = useSyncExternalStore(subscribeAudio, getAudioSnapshot, getAudioSnapshot)
+  const audioOff = audio.muted || audio.voice === 0
+  const audioStatus = audio.muted ? 'Muted' : audio.voice === 0 ? 'Voice off' : 'Audio on'
+
+  const startOpening = (event: { target: EventTarget | null }) => {
+    if ((event.target as Element | null)?.closest?.('.boot-audio-state')) return
+    onPlayOpening()
+  }
+
+  const toggleAudio = () => {
+    unlockAudio()
+    if (audioOff) {
+      setAudioPrefs({
+        muted: false,
+        ...(audio.voice === 0 ? { voice: DEFAULT_AUDIO.voice } : {}),
+      })
+      onPlayOpening()
+      return
+    }
+    setAudioPrefs({ muted: true })
+  }
 
   const handleBegin = () => {
     if (exiting) return
@@ -45,6 +73,8 @@ export default function BootOverlay({
         aria-labelledby="boot-title"
         aria-busy={exiting}
         className="modal-card boot-card mission-panel"
+        onPointerDown={startOpening}
+        onKeyDown={startOpening}
       >
         <p className="hud-label">Emergency relay // cold boot</p>
         <h2 id="boot-title">{SHIP_NAME}</h2>
@@ -91,6 +121,20 @@ export default function BootOverlay({
           <p className="mt-2">
             <strong>{SHIP_INTELLIGENCE}:</strong> “I kept the lights on. That was the easy part.”
           </p>
+        </div>
+
+        <div className={`boot-audio-state${audioOff ? ' is-off' : ''}`}>
+          <span className="boot-audio-led" aria-hidden="true" />
+          <span>{audioStatus}</span>
+          <span className="boot-audio-volume">Voice {Math.round(audio.voice * 100)}%</span>
+          <button
+            type="button"
+            className="boot-audio-toggle"
+            aria-pressed={audio.muted}
+            onClick={toggleAudio}
+          >
+            {audioOff ? 'Restore audio' : 'Mute'}
+          </button>
         </div>
 
         <button

@@ -3928,6 +3928,93 @@
   text-align: center;
 }
 
+.unit-repaired-reward {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid rgb(105 183 182 / 0.32);
+  background:
+    linear-gradient(90deg, rgb(105 183 182 / 0.12), transparent 62%),
+    rgb(0 0 0 / 0.14);
+  text-align: left;
+}
+
+.unit-repaired-reward.is-online {
+  border-color: rgb(214 111 156 / 0.5);
+  background:
+    linear-gradient(90deg, rgb(214 111 156 / 0.16), transparent 64%),
+    rgb(0 0 0 / 0.14);
+}
+
+.unit-repaired-reward-mark {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--palette-phosphor);
+  background: rgb(105 183 182 / 0.08);
+  color: var(--palette-phosphor);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.unit-repaired-reward.is-online .unit-repaired-reward-mark {
+  border-color: var(--palette-amber);
+  background: rgb(214 111 156 / 0.1);
+  color: var(--palette-amber);
+}
+
+.unit-repaired-reward-copy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+  font-family: var(--font-mono);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.unit-repaired-reward-copy strong {
+  color: var(--palette-ink-strong);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+}
+
+.unit-repaired-reward-copy small {
+  color: var(--palette-ink-faint);
+  font-size: 7px;
+  letter-spacing: 0.09em;
+}
+
+.unit-repaired-route {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 3px;
+}
+
+.unit-repaired-route i {
+  width: 6px;
+  height: 11px;
+  background: var(--palette-line);
+}
+
+.unit-repaired-route i.is-done {
+  background: var(--palette-phosphor);
+  box-shadow: 0 0 6px rgb(105 183 182 / 0.32);
+}
+
+.unit-repaired-route i.is-current {
+  background: var(--palette-amber);
+}
+
 .unit-repaired-rule {
   display: flex;
   width: 100%;
@@ -4181,6 +4268,21 @@
   .unit-repaired .btn {
     width: 100%;
     text-align: center;
+  }
+}
+
+@media (max-width: 460px) {
+  .unit-repaired-reward {
+    flex-wrap: wrap;
+  }
+
+  .unit-repaired-route {
+    width: 100%;
+  }
+
+  .unit-repaired-route i {
+    flex: 1;
+    height: 5px;
   }
 }
 
@@ -4667,5 +4769,309 @@
 @media (max-width: 640px) {
   .audio-console {
     width: 9.5rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Completion reward beat: one bloom, one sheen, staggered payout.
+   -------------------------------------------------------------------------- */
+
+.unit-repaired {
+  background:
+    radial-gradient(circle at 50% 46%, rgb(105 183 182 / 0.2), transparent 43%),
+    linear-gradient(180deg, rgb(105 183 182 / 0.075), transparent 34%),
+    var(--palette-surface);
+}
+
+.unit-repaired::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(760px, 88vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(105 183 182 / 0.13), transparent 64%);
+  translate: -50% -50%;
+  animation: success-bloom 1100ms var(--ease-out) both;
+  pointer-events: none;
+}
+
+.unit-repaired-card {
+  overflow: hidden;
+  animation: repaired-rise 520ms var(--ease-game) both;
+}
+
+.unit-repaired-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 32%, rgb(229 247 245 / 0.1) 50%, transparent 68%);
+  transform: translateX(-135%);
+  animation: repaired-sheen 1050ms 260ms var(--ease-out) both;
+  pointer-events: none;
+}
+
+.level-complete-stamp {
+  animation: repaired-stamp 480ms 150ms var(--ease-game) both;
+  box-shadow:
+    0 0 24px rgb(105 183 182 / 0.16),
+    inset 0 0 12px rgb(105 183 182 / 0.05);
+}
+
+.level-complete-mark {
+  animation: reward-mark-pop 500ms 420ms var(--ease-game) both;
+}
+
+.unit-repaired-title {
+  animation: reward-item-in 480ms 220ms var(--ease-game) both;
+}
+
+.unit-repaired .level-complete-copy {
+  animation: reward-item-in 460ms 300ms var(--ease-game) both;
+}
+
+.unit-repaired-reward {
+  animation: reward-item-in 480ms 380ms var(--ease-game) both;
+}
+
+.unit-repaired-rule {
+  animation: reward-item-in 420ms 460ms var(--ease-game) both;
+}
+
+.unit-repaired-reward-mark {
+  width: 38px;
+  height: 38px;
+  font-size: 18px;
+  animation: reward-mark-pop 520ms 520ms var(--ease-game) both;
+}
+
+.unit-repaired-reward-copy strong {
+  font-size: 10px;
+}
+
+.unit-repaired-reward-copy small {
+  font-size: 7.5px;
+}
+
+.unit-repaired-route i {
+  width: 7px;
+  height: 14px;
+  transform-origin: center bottom;
+  animation: reward-pip-in 360ms var(--ease-game) both;
+}
+
+.unit-repaired-route i:nth-child(1) { animation-delay: 500ms; }
+.unit-repaired-route i:nth-child(2) { animation-delay: 560ms; }
+.unit-repaired-route i:nth-child(3) { animation-delay: 620ms; }
+.unit-repaired-route i:nth-child(4) { animation-delay: 680ms; }
+.unit-repaired-route i:nth-child(5) { animation-delay: 740ms; }
+.unit-repaired-route i:nth-child(6) { animation-delay: 800ms; }
+
+.unit-repaired-next {
+  position: relative;
+  min-height: 42px;
+  border-color: var(--state-action);
+  background: linear-gradient(100deg, var(--palette-amber-soft), var(--palette-amber));
+  color: var(--palette-base);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.16),
+    0 8px 20px rgb(214 111 156 / 0.1);
+  animation: reward-item-in 460ms 540ms var(--ease-game) both;
+  transition:
+    background 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out),
+    transform 100ms var(--ease-out);
+}
+
+.unit-repaired-next > span {
+  color: var(--palette-base);
+  transition: transform 140ms var(--ease-out);
+}
+
+.unit-repaired-next:not(:disabled):hover {
+  border-color: var(--palette-amber-soft);
+  background: var(--palette-amber-soft);
+  color: var(--palette-base);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.12),
+    0 0 26px rgb(214 111 156 / 0.2);
+}
+
+.unit-repaired-next:not(:disabled):hover > span {
+  transform: translateX(4px);
+}
+
+.unit-repaired-next:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+.unit-repaired-next:focus-visible {
+  outline: 2px solid var(--state-current);
+  outline-offset: 3px;
+}
+
+@keyframes success-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  44% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+}
+
+@keyframes repaired-sheen {
+  0% { transform: translateX(-135%); }
+  100% { transform: translateX(135%); }
+}
+
+@keyframes reward-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes reward-mark-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.55) rotate(-6deg);
+  }
+  58% {
+    opacity: 1;
+    transform: scale(1.14) rotate(1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes reward-pip-in {
+  from {
+    opacity: 0.15;
+    transform: scaleY(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@media (max-width: 460px) {
+  .unit-repaired-reward-mark {
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+  }
+
+  .unit-repaired-card::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unit-repaired::before,
+  .unit-repaired-card,
+  .unit-repaired-card::after,
+  .level-complete-stamp,
+  .level-complete-mark,
+  .unit-repaired-title,
+  .unit-repaired .level-complete-copy,
+  .unit-repaired-reward,
+  .unit-repaired-rule,
+  .unit-repaired-reward-mark,
+  .unit-repaired-route i,
+  .unit-repaired-next {
+    animation: none !important;
+  }
+
+  .unit-repaired-next,
+  .unit-repaired-next > span {
+    transition: none !important;
+  }
+}
+
+.unit-repaired-next:disabled {
+  border-color: var(--palette-line);
+  background: transparent;
+  color: var(--palette-ink-faint);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level-bench-canvas::after {
+    content: none;
+  }
+}
+
+.unit-repaired-route i {
+  background: color-mix(in srgb, var(--palette-line) 58%, var(--palette-base));
+}
+
+.unit-repaired-route i.is-done {
+  background: var(--state-complete);
+}
+
+.unit-repaired-route i.is-current {
+  background: var(--state-current);
+}
+
+/* Loot-card geometry: cut corners and a slowly turning acquisition ring. */
+.unit-repaired-card {
+  clip-path: polygon(
+    14px 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    14px 100%,
+    0 calc(100% - 14px),
+    0 14px
+  );
+}
+
+.unit-repaired-reward-mark {
+  position: relative;
+}
+
+.unit-repaired-reward-mark::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 1px dashed currentColor;
+  border-radius: 50%;
+  opacity: 0.5;
+  animation: reward-crest-turn 16s linear infinite;
+  pointer-events: none;
+}
+
+.unit-repaired-reward-mark::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+@keyframes reward-crest-turn {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unit-repaired-reward-mark::before {
+    animation: none !important;
   }
 }

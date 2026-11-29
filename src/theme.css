@@ -95,6 +95,14 @@
   --motion-snap: 140ms;
   --motion-place: 220ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-game: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* One state language: pink acts, ice marks the current objective,
+     cyan confirms completion, and dim means locked. */
+  --state-action: var(--palette-amber);
+  --state-current: var(--palette-ink-strong);
+  --state-complete: var(--palette-phosphor);
+  --state-locked: var(--palette-ink-faint);
 
   --space-xs: 4px;
   --space-sm: 8px;

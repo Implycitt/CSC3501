@@ -110,7 +110,7 @@ export default function PartShape({
         if (next?.closest('[data-part]') === e.currentTarget) return
         onTrace(null)
       }}
-      className={`part-card absolute cursor-grab border surface active:cursor-grabbing ${accent} ${selected ? 'is-selected' : ''}${traced ? ' is-traced' : ''}`}
+      className={`part-card absolute cursor-grab border surface active:cursor-grabbing ${accent} ${live ? 'is-live' : ''}${selected ? ' is-selected' : ''}${traced ? ' is-traced' : ''}`}
       style={{ left: part.x, top: part.y, width: PART_W, height: partHeight(part.componentId) }}
     >
       <i className="part-strip" aria-hidden="true" />

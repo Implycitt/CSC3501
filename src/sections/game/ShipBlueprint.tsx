@@ -1,6 +1,12 @@
+export interface BlueprintSystemState {
+  online: boolean
+  priority: boolean
+  unlocked: boolean
+}
+
 interface ShipBlueprintProps {
-  objectiveIndex?: number
   hoveredIndex?: number | null
+  systemStates?: readonly BlueprintSystemState[]
   onHoverConnection?: (index: number | null) => void
 }
 
@@ -164,14 +170,24 @@ function WingEngines() {
   )
 }
 
-function connectorColor(index: number, objectiveIndex: number, hoveredIndex: number | null): string {
-  if (index !== hoveredIndex) return 'var(--palette-ink-soft)'
-  return index === objectiveIndex ? 'var(--palette-amber)' : 'var(--palette-phosphor)'
+function connectorColor(
+  index: number,
+  hoveredIndex: number | null,
+  systemStates: readonly BlueprintSystemState[],
+): string {
+  const state = systemStates[index]
+  if (index === hoveredIndex) {
+    return state?.online ? 'var(--palette-phosphor)' : 'var(--state-current)'
+  }
+  if (state?.online) return 'var(--palette-phosphor)'
+  if (state?.priority) return 'var(--state-current)'
+  if (state && !state.unlocked) return 'var(--palette-ink-faint)'
+  return 'var(--palette-ink-soft)'
 }
 
 export default function ShipBlueprint({
-  objectiveIndex = -1,
   hoveredIndex = null,
+  systemStates = [],
   onHoverConnection,
 }: ShipBlueprintProps) {
   return (
@@ -634,11 +650,28 @@ export default function ShipBlueprint({
           <text x="452" y="330" textAnchor="middle" fontSize="4.5">DOCKING COLLAR</text>
           <text x="450" y="5320" textAnchor="middle">ENGINE CLUSTER</text>
         </g>
+
+        <g className="bp-deck-bands" clipPath="url(#bp-hull-clip)">
+          {CONNECTIONS.map((connection, index) => {
+            const state = systemStates[index]
+            if (!state || (!state.online && !state.priority)) return null
+            return (
+              <g
+                key={`band-${connection.y}`}
+                className={`bp-deck-band${state.online ? ' is-online' : ' is-priority'}`}
+              >
+                <path d={`M250 ${connection.y}H650`} className="bp-deck-band-line" />
+                <circle cx="450" cy={connection.y} r="3.4" className="bp-deck-band-node" />
+              </g>
+            )
+          })}
+        </g>
       </g>
 
       <g className="bp-connectors" fill="none">
         {CONNECTIONS.map((connection, index) => {
-          const color = connectorColor(index, objectiveIndex, hoveredIndex)
+          const color = connectorColor(index, hoveredIndex, systemStates)
+          const state = systemStates[index]
           const lit = index === hoveredIndex
           return (
             <g key={connection.y}>
@@ -649,6 +682,7 @@ export default function ShipBlueprint({
                 strokeWidth={lit ? 1.7 : 1.2}
                 opacity={lit ? 0.96 : 0.74}
               />
+              {state?.priority && <path d={connection.line} className="bp-connector-signal" />}
               <path
                 d={connection.line}
                 stroke="transparent"
@@ -665,10 +699,17 @@ export default function ShipBlueprint({
       <g className="bp-anchors" fill="none">
         {CONNECTIONS.map((connection, index) => {
           const [cx, cy] = connection.anchor
-          const color = connectorColor(index, objectiveIndex, hoveredIndex)
-          const lit = index === hoveredIndex
+          const color = connectorColor(index, hoveredIndex, systemStates)
+          const state = systemStates[index]
+          const lit = index === hoveredIndex || Boolean(state?.online || state?.priority)
           return (
             <g key={connection.y} opacity={lit ? 1 : 0.64}>
+              {state?.priority && (
+                <g className="bp-anchor-reticle" aria-hidden="true">
+                  <circle cx={cx} cy={cy} r="20" />
+                  <circle cx={cx} cy={cy} r="26" className="bp-anchor-reticle-outer" />
+                </g>
+              )}
               <circle cx={cx} cy={cy} r="11" stroke={color} strokeWidth="1.2" fill="var(--palette-base)" />
               <circle cx={cx} cy={cy} r="3" fill={color} stroke="none" />
               <path d={`M${cx - 17} ${cy}H${cx - 11}M${cx + 11} ${cy}H${cx + 17}M${cx} ${cy - 17}V${cy - 11}M${cx} ${cy + 11}V${cy + 17}`} stroke={color} strokeWidth="1.2" />

@@ -317,6 +317,68 @@
   opacity: 0.45;
 }
 
+.boot-audio-state {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--palette-line);
+  color: var(--palette-ink-faint);
+  font-size: 7.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.boot-audio-led {
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  background: var(--palette-phosphor);
+  box-shadow: 0 0 6px var(--palette-terminal-glow);
+}
+
+.boot-audio-state.is-off {
+  border-color: rgb(224 138 196 / 0.45);
+  color: var(--palette-ink-danger);
+}
+
+.boot-audio-state.is-off .boot-audio-led {
+  background: var(--palette-ink-danger);
+  box-shadow: none;
+}
+
+.boot-audio-volume {
+  margin-left: auto;
+  color: var(--palette-ink-faint);
+}
+
+.boot-audio-toggle {
+  padding: 3px 6px;
+  border: 1px solid var(--palette-line);
+  background: transparent;
+  color: var(--palette-ink-soft);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  transition:
+    color 120ms var(--ease-out),
+    border-color 120ms var(--ease-out);
+}
+
+.boot-audio-toggle:hover,
+.boot-audio-toggle:focus-visible {
+  border-color: var(--palette-phosphor);
+  color: var(--palette-phosphor);
+  outline: none;
+}
+
+.boot-audio-state.is-off .boot-audio-toggle {
+  border-color: rgb(224 138 196 / 0.55);
+  color: var(--palette-ink-danger);
+}
+
 .boot-card .mira-quote p:first-child {
   color: var(--palette-ink-strong);
   font-size: 13px;
@@ -582,5 +644,64 @@ html.crt-fallback .schematic-ship {
 
   .mira-toast::after {
     display: none;
+  }
+}
+
+/* Polish: quieter secondary channel controls, one smooth entrance. */
+.mira-channel {
+  animation: mira-channel-in 520ms var(--ease-game) both;
+}
+
+.mira-channel-meta {
+  color: var(--palette-ink-soft);
+}
+
+.mira-channel-meta span {
+  color: var(--palette-ink-faint);
+}
+
+.mira-channel-log {
+  border-color: var(--palette-edge-soft);
+  background: rgb(105 183 182 / 0.05);
+  color: var(--palette-phosphor);
+  cursor: pointer;
+  transition:
+    border-color 140ms var(--ease-out),
+    background-color 140ms var(--ease-out),
+    color 140ms var(--ease-out),
+    transform 100ms var(--ease-out);
+}
+
+.mira-channel-log:hover {
+  border-color: var(--palette-phosphor);
+  background: var(--palette-phosphor);
+  color: var(--palette-base);
+}
+
+.mira-channel-log:active {
+  transform: translateY(1px);
+}
+
+.mira-channel-log:focus-visible {
+  outline: 2px solid var(--palette-ink-strong);
+  outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  .mira-channel-copy {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mira-channel {
+    animation: none !important;
+  }
+
+  .mira-channel-log {
+    transition: none !important;
   }
 }

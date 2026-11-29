@@ -26,17 +26,43 @@ interface LevelViewProps {
 
 const pad = (value: number) => String(value).padStart(2, '0')
 
+function StageRoute({ stages, stageId }: { stages: StageStatus[]; stageId: string }) {
+  return (
+    <span className="stage-route" aria-hidden="true">
+      {stages.map((status) => (
+        <i
+          key={status.stage.id}
+          className={
+            status.completed
+              ? 'is-done'
+              : status.stage.id === stageId
+                ? 'is-current'
+                : status.unlocked
+                  ? 'is-open'
+                  : 'is-locked'
+          }
+        />
+      ))}
+    </span>
+  )
+}
+
 function RepairedState({
   stage,
+  stages,
   next,
   onBack,
   onSelectStage,
 }: {
   stage: SystemStage
+  stages: StageStatus[]
   next?: StageStatus
   onBack: () => void
   onSelectStage: (stageId: string) => void
 }) {
+  const repaired = stages.filter((status) => status.completed).length
+  const deckOnline = repaired === stages.length
+
   return (
     <div className="unit-repaired" role="status" aria-live="polite">
       <div className="unit-repaired-card">
@@ -48,6 +74,27 @@ function RepairedState({
         </span>
         <p className="unit-repaired-title">{stage.name}</p>
         <p className="level-complete-copy">{stage.restored}</p>
+
+        <div className={`unit-repaired-reward${deckOnline ? ' is-online' : ''}`}>
+          <span className="unit-repaired-reward-mark" aria-hidden="true">
+            {deckOnline ? '✓' : '+1'}
+          </span>
+          <span className="unit-repaired-reward-copy">
+            <strong>{deckOnline ? 'Deck online' : 'Relay online'}</strong>
+            <small>
+              {repaired} / {stages.length} deck relays · {stage.code}
+            </small>
+          </span>
+          <span className="unit-repaired-route" aria-hidden="true">
+            {stages.map((status) => (
+              <i
+                key={status.stage.id}
+                className={status.completed ? 'is-done' : status.stage.id === stage.id ? 'is-current' : ''}
+              />
+            ))}
+          </span>
+        </div>
+
         <div className="unit-repaired-rule" aria-hidden="true">
           <span />
           <b>{stage.code} · Section sealed</b>
@@ -143,12 +190,19 @@ export default function LevelView({
                     <span className="level-unit-code">
                       {stage.code} · {pad(stageIndex + 1)}/{pad(stages.length)}
                     </span>
+                    <StageRoute stages={stages} stageId={stage.id} />
                   </div>
                 </header>
 
                 <div className="level-unit-body terminal-unit-body">
                   {completed ? (
-                    <RepairedState stage={stage} next={next} onBack={onBack} onSelectStage={onSelectStage} />
+                    <RepairedState
+                      stage={stage}
+                      stages={stages}
+                      next={next}
+                      onBack={onBack}
+                      onSelectStage={onSelectStage}
+                    />
                   ) : (
                     <TerminalConsole
                       key={stage.id}
@@ -187,6 +241,7 @@ export default function LevelView({
                 <span className="level-unit-code">
                   {stage.code} · {pad(stageIndex + 1)}/{pad(stages.length)}
                 </span>
+                <StageRoute stages={stages} stageId={stage.id} />
                 <span className="panel-face-note">Terminal offline</span>
               </div>
 
@@ -198,7 +253,13 @@ export default function LevelView({
 
             <div className="level-unit-body panel-unit-body">
               {completed ? (
-                <RepairedState stage={stage} next={next} onBack={onBack} onSelectStage={onSelectStage} />
+                <RepairedState
+                  stage={stage}
+                  stages={stages}
+                  next={next}
+                  onBack={onBack}
+                  onSelectStage={onSelectStage}
+                />
               ) : (
                 <UiSection
                   key={stage.id}

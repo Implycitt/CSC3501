@@ -21,7 +21,7 @@ export default function TestResetButton() {
       type="button"
       onClick={confirmReset}
       title="Testing only: clear circuit, campaign, and story progress"
-      className="fixed bottom-3 left-3 z-40 border border-dashed border-[var(--palette-amber)] bg-[var(--palette-surface)] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--palette-amber)] opacity-80 hover:opacity-100"
+      className="test-reset-button fixed bottom-3 left-3 z-40 border border-dashed border-[var(--palette-line)] bg-[var(--palette-surface)] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--palette-ink-faint)] opacity-40 hover:opacity-100"
     >
       Reset progress
     </button>

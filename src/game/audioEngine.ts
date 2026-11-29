@@ -366,10 +366,6 @@ function applyPrefs(): void {
 
   if (snapshot.muted) {
     voiceQueue.length = 0
-    if (activeVoice) {
-      activeVoice.el.pause()
-      activeVoice = null
-    }
     syncDuck()
   }
 }

@@ -4,6 +4,7 @@ import type { Chapter } from '../../game/narrative.ts'
 import { SHIP_NAME, type ShipSystem } from '../../game/ship.ts'
 import ShipBlueprint from './ShipBlueprint.tsx'
 import MiraChannel from './MiraChannel.tsx'
+import RepairAuthorityCard from './RepairAuthorityCard.tsx'
 import type { LogMessage } from './Companion.tsx'
 
 interface SystemStatus {
@@ -42,7 +43,7 @@ function relayState(stageStatus: StageStatus, objective: Objective | null): stri
 function relayStatusLabel(stageStatus: StageStatus, objective: Objective | null): string {
   if (stageStatus.completed) return 'online'
   if (!stageStatus.unlocked) return 'sealed'
-  if (objective?.stage.id === stageStatus.stage.id) return 'next relay'
+  if (objective?.stage.id === stageStatus.stage.id) return 'current relay'
   return 'ready'
 }
 
@@ -83,7 +84,7 @@ function RelayStation({
   const isCoreRestoring = status.stages.some(
     (stageStatus) => stageStatus.completed && restoredStageIds.includes(stageStatus.stage.id),
   )
-  const stationState = isOnline ? 'ONLINE' : !status.unlocked ? 'SEALED' : isPriority ? 'NEXT' : 'STANDBY'
+  const stationState = isOnline ? 'ONLINE' : !status.unlocked ? 'SEALED' : isPriority ? 'CURRENT' : 'STANDBY'
   const stationClass = [
     'relay-station',
     `is-${side}`,
@@ -321,6 +322,12 @@ export default function LevelSelect({
         unreadCount={logUnreadCount}
         onOpenLog={onOpenLog}
       />
+      <RepairAuthorityCard
+        objective={objective}
+        statuses={statuses}
+        onOpenObjective={onSelectStage}
+        onJumpToDeck={jumpToDeck}
+      />
       <div
         className="deck-stage"
         ref={stageRef}
@@ -328,8 +335,12 @@ export default function LevelSelect({
         aria-label={`${SHIP_NAME} deck schematic. Each deck has a chain of numbered relays.`}
       >
         <ShipBlueprint
-          objectiveIndex={activeIndex}
           hoveredIndex={hoveredIndex}
+          systemStates={statuses.map((status) => ({
+            online: status.completed === status.total,
+            priority: objective?.system.id === status.system.id,
+            unlocked: status.unlocked,
+          }))}
           onHoverConnection={setHoveredIndex}
         />
         <div className="deck-callouts">

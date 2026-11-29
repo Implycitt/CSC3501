@@ -97,6 +97,36 @@
   gap: 6px 9px;
 }
 
+.stage-route {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.stage-route i {
+  width: 9px;
+  height: 4px;
+  background: var(--palette-line);
+}
+
+.stage-route i.is-done {
+  background: var(--palette-phosphor);
+  box-shadow: 0 0 5px rgb(105 183 182 / 0.28);
+}
+
+.stage-route i.is-current {
+  background: var(--palette-amber);
+  box-shadow: 0 0 6px rgb(214 111 156 / 0.35);
+}
+
+.stage-route i.is-open {
+  background: var(--palette-edge-soft);
+}
+
+.stage-route i.is-locked {
+  opacity: 0.45;
+}
+
 .panel-face-note {
   color: var(--palette-ink-faint);
   font-size: 7.5px;
@@ -2540,4 +2570,287 @@
   .signal-clock:active {
     transform: none;
   }
+}
+
+/* --------------------------------------------------------------------------
+   Stage polish: the panel is the scene, Submit is the one action.
+   Current section is ice; completed sections are cyan.
+   -------------------------------------------------------------------------- */
+
+.level-screen {
+  animation: stage-screen-in 380ms var(--ease-out) both;
+}
+
+.level-unit {
+  animation: stage-panel-in 520ms var(--ease-game) 40ms both;
+}
+
+.panel-face {
+  border-top: 1px solid color-mix(in srgb, var(--state-current) 20%, transparent);
+  background:
+    linear-gradient(180deg, rgb(229 247 245 / 0.045), transparent 22%),
+    linear-gradient(180deg, #26352f, #0c1717 64%, #081213);
+}
+
+.panel-face-title {
+  color: var(--state-current);
+  font-size: 29px;
+}
+
+.panel-face-meta {
+  align-items: center;
+  gap: 7px 11px;
+}
+
+.stage-route {
+  gap: 3px;
+}
+
+.stage-route i {
+  width: 10px;
+  height: 4px;
+}
+
+.stage-route i.is-done {
+  background: var(--state-complete);
+  box-shadow: 0 0 5px rgb(105 183 182 / 0.26);
+}
+
+.stage-route i.is-current {
+  background: var(--state-current);
+  box-shadow: none;
+}
+
+.stage-route i.is-open {
+  background: color-mix(in srgb, var(--palette-edge-soft) 72%, transparent);
+}
+
+.stage-route i.is-locked {
+  background: color-mix(in srgb, var(--state-locked) 42%, transparent);
+  opacity: 0.45;
+}
+
+.panel-face-note {
+  color: var(--palette-ink-faint);
+}
+
+.level-action {
+  border-color: var(--palette-line);
+  color: var(--palette-ink-faint);
+}
+
+.level-action:hover {
+  border-color: var(--palette-phosphor-dim);
+  background: rgb(105 183 182 / 0.06);
+  color: var(--palette-phosphor);
+}
+
+.level-bench-side .bench-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-color: var(--state-action);
+  background: linear-gradient(100deg, var(--palette-amber-soft), var(--palette-amber));
+  color: var(--palette-base);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.18),
+    0 8px 18px rgb(214 111 156 / 0.08);
+  transition:
+    background 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    transform 100ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+}
+
+.level-bench-side .bench-submit::after {
+  content: '→';
+  font-size: 13px;
+  line-height: 0.6;
+}
+
+.level-bench-side .bench-submit:hover {
+  border-color: var(--palette-amber-soft);
+  background: var(--palette-amber-soft);
+  color: var(--palette-base);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.12),
+    0 0 22px rgb(214 111 156 / 0.16);
+}
+
+.level-bench-side .bench-submit:active {
+  transform: translateY(1px);
+}
+
+.level-bench-side .bench-reset {
+  border-color: var(--palette-line);
+  background: transparent;
+  color: var(--palette-ink-faint);
+  transition:
+    border-color 140ms var(--ease-out),
+    color 140ms var(--ease-out),
+    background-color 140ms var(--ease-out),
+    transform 100ms var(--ease-out);
+}
+
+.level-bench-side .bench-reset:hover {
+  border-color: var(--palette-ink-danger);
+  background: rgb(147 48 126 / 0.08);
+  color: var(--palette-ink-danger);
+}
+
+.level-bench-side .bench-reset:active {
+  transform: translateY(1px);
+}
+
+.level-panel-work .bench-submit:focus-visible,
+.level-panel-work .bench-reset:focus-visible {
+  outline: 2px solid var(--state-current);
+  outline-offset: 2px;
+}
+
+/* A single slow sweep gives the bench life without animating every trace. */
+.level-bench-canvas {
+  position: relative;
+}
+
+.level-bench-canvas::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(105 183 182 / 0.2), transparent);
+  opacity: 0.6;
+  animation: bench-scan 9s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes stage-screen-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes stage-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.997);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes bench-scan {
+  0% {
+    transform: translateY(8%);
+  }
+  100% {
+    transform: translateY(92%);
+  }
+}
+
+@media (max-width: 1180px) {
+  .panel-face-title {
+    font-size: 23px;
+  }
+}
+
+@media (max-width: 760px) {
+  .panel-face-title {
+    font-size: 22px;
+  }
+
+  .level-action,
+  .level-bench-side .bench-reset {
+    opacity: 0.82;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level-screen,
+  .level-unit,
+  .level-bench-canvas::after {
+    animation: none !important;
+  }
+
+  .level-bench-side .bench-submit,
+  .level-bench-side .bench-reset,
+  .level-action {
+    transition: none !important;
+  }
+}
+
+.level-bench-side .bench-reset {
+  color: var(--palette-ink-soft);
+}
+
+/* The bay continues past the board: a quiet technical deck, not a void. */
+.level-bench-stage {
+  background:
+    radial-gradient(ellipse at 50% 18%, rgb(105 183 182 / 0.05), transparent 58%),
+    linear-gradient(rgb(105 183 182 / 0.017) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(105 183 182 / 0.017) 1px, transparent 1px);
+  background-size: auto, 44px 44px, 44px 44px;
+  background-position: center top;
+}
+
+.level-bench-side {
+  background: linear-gradient(180deg, rgb(105 183 182 / 0.025), transparent 46%);
+}
+
+@media (max-width: 760px) {
+  .level-bench-stage {
+    background-size: auto, 32px 32px, 32px 32px;
+  }
+}
+
+@media (max-width: 760px) {
+  /* Keep the completion bay anchored to the screen instead of leaving
+     the repaired card sitting above a bare page. */
+  .level-deck {
+    min-height: calc(100dvh - 16px);
+  }
+
+  .level-unit {
+    min-height: calc(100dvh - 16px);
+  }
+}
+
+@media (max-width: 900px) {
+  /* A panel-only stage owns the whole bay; the old two-row template
+     reserved a terminal row that is not present. */
+  .level-deck:not(.is-terminal) {
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+
+/* A live net lifts its component physically, not with a second alarm. */
+.level-bench-canvas .part-card.is-live {
+  border-color: color-mix(in srgb, var(--palette-phosphor) 46%, var(--palette-line));
+  box-shadow:
+    inset 0 0 0 1px rgb(105 183 182 / 0.045),
+    0 0 15px rgb(105 183 182 / 0.1);
+}
+
+.level-bench-canvas .part-card.is-live .part-strip {
+  background: var(--palette-phosphor);
+  opacity: 0.92;
+}
+
+.level-bench-canvas .part-card.is-live:hover {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.09),
+    inset 0 -1px 0 rgb(0 0 0 / 0.85),
+    0 3px 4px rgb(0 0 0 / 0.5),
+    0 14px 26px rgb(0 0 0 / 0.48),
+    0 0 18px rgb(105 183 182 / 0.14);
 }
