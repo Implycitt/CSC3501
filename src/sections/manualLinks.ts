@@ -34,7 +34,6 @@ export const manualLabel = (section: ManualSection): string => LABELS[section]
 export const manualTabFor = (section: ManualSection): ManualTab =>
   section.startsWith('code-') ? 'code' : 'circuits'
 
-/** Map an assembler error to the page that explains the rule it broke. */
 export function manualSectionForError(message: string): ManualSection {
   const lower = message.toLowerCase()
 
@@ -62,14 +61,12 @@ export function manualSectionForError(message: string): ManualSection {
   return 'code-errors'
 }
 
-/** A value mismatch is a checking question; a crash inside a case is an error. */
 export function manualSectionForFailure(detail?: string): ManualSection {
   if (!detail) return 'code-case'
   if (detail.includes('expected 0x') && detail.includes('got 0x')) return 'code-case'
   return manualSectionForError(detail)
 }
 
-/** Pick the Code page that explains the task's hint. */
 export function manualSectionForCodeHint(hint: string): ManualSection {
   const lower = hint.toLowerCase()
 
@@ -120,7 +117,6 @@ export function manualSectionForCodeHint(hint: string): ManualSection {
   return 'code-examples'
 }
 
-/** Pick the Circuits page that explains the step's hint. */
 export function manualSectionForCircuitHint(hint: string): ManualSection {
   const lower = hint.toLowerCase()
 

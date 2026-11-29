@@ -1,0 +1,124 @@
+ISV MERIDIAN // voice clip filenames
+
+One clip per story cue. The game plays a cue when that line appears on screen.
+The clips below are cut from the chapter masters in this folder; the masters are not loaded.
+Missing files are skipped silently, so partial recordings are fine.
+
+filename	cue key	stage	speaker
+lss-relay-open.mp3	lss-relay:open	LSS-01	MIRA
+lss-relay-complete.mp3	lss-relay:complete	LSS-01	MIRA
+lss-return-feed-open.mp3	lss-return-feed:open	LSS-02	MIRA
+lss-return-feed-complete.mp3	lss-return-feed:complete	LSS-02	MIRA
+lss-fault-inverter-open.mp3	lss-fault-inverter:open	LSS-03	MIRA
+lss-fault-inverter-complete.mp3	lss-fault-inverter:complete	LSS-03	MIRA
+lss-interlock-firmware-open.mp3	lss-interlock-firmware:open	LSS-04	MIRA
+lss-interlock-firmware-first-fail.mp3	lss-interlock-firmware:first-fail	LSS-04	MIRA
+lss-interlock-firmware-complete.mp3	lss-interlock-firmware:complete	LSS-04	MIRA
+lss-pressure-window-open.mp3	lss-pressure-window:open	LSS-05	MIRA
+lss-pressure-window-complete.mp3	lss-pressure-window:complete	LSS-05	MIRA
+lss-window-firmware-open.mp3	lss-window-firmware:open	LSS-06	MIRA
+lss-window-firmware-first-fail.mp3	lss-window-firmware:first-fail	LSS-06	MIRA
+lss-window-firmware-complete.mp3	lss-window-firmware:complete	LSS-06	MIRA
+record-evacuation.mp3	record-evacuation	LSS-06	RECORDED LOG
+wake-complete.mp3	wake:complete	LSS-06	MIRA
+nav-gyro-bus-open.mp3	nav-gyro-bus:open	NAV-01	MIRA
+nav-gyro-bus-complete.mp3	nav-gyro-bus:complete	NAV-01	MIRA
+nav-gyro-firmware-open.mp3	nav-gyro-firmware:open	NAV-02	MIRA
+nav-gyro-firmware-first-fail.mp3	nav-gyro-firmware:first-fail	NAV-02	MIRA
+nav-gyro-firmware-complete.mp3	nav-gyro-firmware:complete	NAV-02	MIRA
+nav-priority-merger-open.mp3	nav-priority-merger:open	NAV-03	MIRA
+nav-priority-merger-complete.mp3	nav-priority-merger:complete	NAV-03	MIRA
+nav-priority-firmware-open.mp3	nav-priority-firmware:open	NAV-04	MIRA
+nav-priority-firmware-first-fail.mp3	nav-priority-firmware:first-fail	NAV-04	MIRA
+nav-priority-firmware-complete.mp3	nav-priority-firmware:complete	NAV-04	MIRA
+record-nav.mp3	record-nav	NAV-04	RECORDED LOG
+course-complete.mp3	course:complete	NAV-04	MIRA
+com-carrier-open.mp3	com-carrier:open	COM-01	MIRA
+com-carrier-complete.mp3	com-carrier:complete	COM-01	MIRA
+com-inverse-firmware-open.mp3	com-inverse-firmware:open	COM-02	MIRA
+com-inverse-firmware-first-fail.mp3	com-inverse-firmware:first-fail	COM-02	MIRA
+com-inverse-firmware-complete.mp3	com-inverse-firmware:complete	COM-02	MIRA
+com-nand-interlock-open.mp3	com-nand-interlock:open	COM-03	MIRA
+com-nand-interlock-complete.mp3	com-nand-interlock:complete	COM-03	MIRA
+com-nand-firmware-open.mp3	com-nand-firmware:open	COM-04	MIRA
+com-nand-firmware-first-fail.mp3	com-nand-firmware:first-fail	COM-04	MIRA
+com-nand-firmware-complete.mp3	com-nand-firmware:complete	COM-04	MIRA
+record-cargo.mp3	record-cargo	COM-04	RECORDED LOG
+signal-complete.mp3	signal:complete	COM-04	MIRA
+mem-boot-latch-open.mp3	mem-boot-latch:open	MEM-01	MIRA
+mem-boot-latch-complete.mp3	mem-boot-latch:complete	MEM-01	MIRA
+mem-latch-firmware-open.mp3	mem-latch-firmware:open	MEM-02	MIRA
+mem-latch-firmware-first-fail.mp3	mem-latch-firmware:first-fail	MEM-02	MIRA
+mem-latch-firmware-complete.mp3	mem-latch-firmware:complete	MEM-02	MIRA
+mem-shift-cell-open.mp3	mem-shift-cell:open	MEM-03	MIRA
+mem-shift-cell-complete.mp3	mem-shift-cell:complete	MEM-03	MIRA
+mem-byte-firmware-open.mp3	mem-byte-firmware:open	MEM-04	MIRA
+mem-byte-firmware-first-fail.mp3	mem-byte-firmware:first-fail	MEM-04	MIRA
+mem-byte-firmware-complete.mp3	mem-byte-firmware:complete	MEM-04	MIRA
+record-crew.mp3	record-crew	MEM-04	RECORDED LOG
+memory-complete.mp3	memory:complete	MEM-04	MIRA
+pwr-reactor-feed-open.mp3	pwr-reactor-feed:open	PWR-01	MIRA
+pwr-reactor-feed-complete.mp3	pwr-reactor-feed:complete	PWR-01	MIRA
+pwr-feed-firmware-open.mp3	pwr-feed-firmware:open	PWR-02	MIRA
+pwr-feed-firmware-first-fail.mp3	pwr-feed-firmware:first-fail	PWR-02	MIRA
+pwr-feed-firmware-complete.mp3	pwr-feed-firmware:complete	PWR-02	MIRA
+pwr-reactor-interlock-open.mp3	pwr-reactor-interlock:open	PWR-03	MIRA
+pwr-reactor-interlock-complete.mp3	pwr-reactor-interlock:complete	PWR-03	MIRA
+pwr-interlock-firmware-open.mp3	pwr-interlock-firmware:open	PWR-04	MIRA
+pwr-interlock-firmware-first-fail.mp3	pwr-interlock-firmware:first-fail	PWR-04	MIRA
+pwr-interlock-firmware-complete.mp3	pwr-interlock-firmware:complete	PWR-04	MIRA
+pwr-carry-cell-open.mp3	pwr-carry-cell:open	PWR-05	MIRA
+pwr-carry-cell-complete.mp3	pwr-carry-cell:complete	PWR-05	MIRA
+pwr-two-bit-total-open.mp3	pwr-two-bit-total:open	PWR-06	MIRA
+pwr-two-bit-total-complete.mp3	pwr-two-bit-total:complete	PWR-06	MIRA
+record-colony.mp3	record-colony	PWR-06	RECORDED LOG
+burn-complete.mp3	burn:complete	PWR-06	MIRA
+sns-echo-contact-open.mp3	sns-echo-contact:open	SNS-01	MIRA
+sns-echo-contact-complete.mp3	sns-echo-contact:complete	SNS-01	MIRA
+sns-echo-firmware-open.mp3	sns-echo-firmware:open	SNS-02	MIRA
+sns-echo-firmware-first-fail.mp3	sns-echo-firmware:first-fail	SNS-02	MIRA
+sns-echo-firmware-complete.mp3	sns-echo-firmware:complete	SNS-02	MIRA
+sns-phase-lock-open.mp3	sns-phase-lock:open	SNS-03	MIRA
+sns-phase-lock-complete.mp3	sns-phase-lock:complete	SNS-03	MIRA
+sns-phase-firmware-open.mp3	sns-phase-firmware:open	SNS-04	MIRA
+sns-phase-firmware-first-fail.mp3	sns-phase-firmware:first-fail	SNS-04	MIRA
+sns-phase-firmware-complete.mp3	sns-phase-firmware:complete	SNS-04	MIRA
+sns-code-match-open.mp3	sns-code-match:open	SNS-05	MIRA
+sns-code-match-complete.mp3	sns-code-match:complete	SNS-05	MIRA
+sns-parity-filter-open.mp3	sns-parity-filter:open	SNS-06	MIRA
+sns-parity-filter-complete.mp3	sns-parity-filter:complete	SNS-06	MIRA
+record-sensor.mp3	record-sensor	SNS-06	RECORDED LOG
+contact-complete.mp3	contact:complete	SNS-06	MIRA
+shd-hazard-veto-open.mp3	shd-hazard-veto:open	SHD-01	MIRA
+shd-hazard-veto-complete.mp3	shd-hazard-veto:complete	SHD-01	MIRA
+shd-hazard-firmware-open.mp3	shd-hazard-firmware:open	SHD-02	MIRA
+shd-hazard-firmware-first-fail.mp3	shd-hazard-firmware:first-fail	SHD-02	MIRA
+shd-hazard-firmware-complete.mp3	shd-hazard-firmware:complete	SHD-02	MIRA
+shd-shield-router-open.mp3	shd-shield-router:open	SHD-03	MIRA
+shd-shield-router-complete.mp3	shd-shield-router:complete	SHD-03	MIRA
+shd-router-firmware-open.mp3	shd-router-firmware:open	SHD-04	MIRA
+shd-router-firmware-first-fail.mp3	shd-router-firmware:first-fail	SHD-04	MIRA
+shd-router-firmware-complete.mp3	shd-router-firmware:complete	SHD-04	MIRA
+shd-quad-decoder-open.mp3	shd-quad-decoder:open	SHD-05	MIRA
+shd-quad-decoder-complete.mp3	shd-quad-decoder:complete	SHD-05	MIRA
+shd-quad-router-open.mp3	shd-quad-router:open	SHD-06	MIRA
+shd-quad-router-complete.mp3	shd-quad-router:complete	SHD-06	MIRA
+shd-command-uplink-open.mp3	shd-command-uplink:open	SHD-07	MIRA
+shd-command-uplink-complete.mp3	shd-command-uplink:complete	SHD-07	MIRA
+record-uplink.mp3	record-uplink	SHD-07	RECORDED LOG
+deflector-complete.mp3	deflector:complete	SHD-07	MIRA
+signal-colony-body.mp3	signal-colony:body	ENDING	NARRATION
+signal-colony-final.mp3	signal-colony:final	ENDING	MIRA
+finish-delivery-body.mp3	finish-delivery:body	ENDING	NARRATION
+finish-delivery-final.mp3	finish-delivery:final	ENDING	MIRA
+turn-home-body.mp3	turn-home:body	ENDING	NARRATION
+turn-home-final.mp3	turn-home:final	ENDING	MIRA
+
+Source masters
+These are the long reads the clips were cut from. They stay here as sources; the game loads the clips above.
+00_Chapter_1.mp3	spoken note about the script, not gameplay
+01_CH_01_Wake.mp3	chapters 01-04
+02_CH_05_Burn.mp3	chapter 05
+03_CH_06_Contact.mp3	chapter 06
+04_CH_07_Deflector.mp3	chapter 07, SHD-01 to SHD-06
+05_shd-command-uplink_open_SHD-07_MIRA_deck_opens.mp3	chapter 07 finale and endings

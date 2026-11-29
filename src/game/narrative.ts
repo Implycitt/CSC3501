@@ -430,8 +430,6 @@ export function stageOpenBeat(stageId: string): StoryBeat | undefined {
   return beatById(`${stageId}:open`)
 }
 
-// MIRA speaks before the deck is handed over: the stage's opening beat, then
-// the order that used to sit in a permanent strip above the panel.
 const FIRMWARE_HANDOFF =
   "The panel is already correct. Bring up the terminal and read the work order. I'll hold the channel."
 

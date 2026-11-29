@@ -1,10 +1,8 @@
-/* Deck selector ---------------------------------------------------------- */
 
 html:has(.deck-select) {
   scroll-snap-type: none;
 }
 
-/* The mission background is flat: no radial haze, gradients or glow. */
 .mission-screen {
   background-image: none;
 }
@@ -347,7 +345,6 @@ html:has(.deck-select) {
   clip-path: inset(0 0 0 0);
 }
 
-/* Every unfinished relay carries a periodic fault glitch. Finished relays are clean. */
 .deck-select .relay-node:not(.is-done)::before {
   opacity: 0.32;
   animation: stage-ring 6.2s steps(1, end) infinite;
@@ -407,7 +404,6 @@ html:has(.deck-select) {
   text-shadow: none;
 }
 
-/* A newly completed relay replaces its fault glitch with one restore pass. */
 .deck-select .relay-node.is-done.is-restoring {
   animation: relay-restore 840ms cubic-bezier(0.2, 0.8, 0.2, 1) 1 both;
 }
@@ -739,9 +735,7 @@ html:has(.deck-select) {
   }
 }
 
-/* Fixed deck rail: the active ring follows the deck at the reading line. */
 .deck-jump-rail {
-  /* Reserve the widest readout so the circle centre stays put as decks change. */
   --rail-width: 244px;
   position: fixed;
   top: 50%;
@@ -1416,7 +1410,6 @@ html:has(.deck-select) {
   }
 }
 
-/* Manual access --------------------------------------------------------- */
 
 .deck-manual-tools {
   position: fixed;
@@ -1525,7 +1518,6 @@ html:has(.deck-select) {
   }
 }
 
-/* Clear the fixed MIRA channel band. */
 .deck-select {
   padding-top: 148px;
 }

@@ -11,7 +11,6 @@ export interface CircuitCase {
 export interface CircuitTraceStep {
   name?: string
   inputs: Record<string, boolean>
-  /** Pulse the clock once before checking outputs. */
   tick?: boolean
   outputs: Record<string, boolean>
 }
@@ -24,11 +23,8 @@ export interface CircuitTrace {
 export interface CircuitGoal {
   inputs: string[]
   outputs: string[]
-  /** Clock edges the player must have advanced before a trace goal can pass. */
   requiredTicks?: number
-  /** Static truth-table rows for combinational circuits. */
   cases?: CircuitCase[]
-  /** Stateful clocked traces for sequential circuits. */
   traces?: CircuitTrace[]
 }
 
@@ -38,22 +34,17 @@ const portsOfComponent = (componentId: string) => {
 }
 
 export interface GoalFailure {
-  /** 1-based position among the goal's cases, or among every trace step when the goal is clocked. */
   index: number
-  /** Trace steps only: whether the row advances the clock before its outputs are checked. */
   tick?: boolean
   inputs: Record<string, boolean>
   expected: Record<string, boolean>
-  /** Missing when the row could not be simulated; `error` says why. */
   actual?: Record<string, boolean>
   error?: string
 }
 
 export interface GoalReport {
-  /** Cases plus trace steps that were checked. */
   checked: number
   failures: GoalFailure[]
-  /** Set when the circuit could not be flattened into gates, so no row was checked. */
   error?: string
 }
 
@@ -114,7 +105,6 @@ function* failedRows(gates: FlatGate[], goal: CircuitGoal): Generator<GoalFailur
   }
 }
 
-/** Lists every row the circuit gets wrong, with the value it produced instead. */
 export function checkCircuitGoal(circuit: Circuit, goal: CircuitGoal): GoalReport {
   const prepared = gatesOf(circuit)
   if ('error' in prepared) return { checked: 0, failures: [], error: prepared.error }
@@ -122,11 +112,6 @@ export function checkCircuitGoal(circuit: Circuit, goal: CircuitGoal): GoalRepor
   return { checked: (goal.cases?.length ?? 0) + steps, failures: [...failedRows(prepared.gates, goal)] }
 }
 
-/**
- * A goal is checked by simulating the finished circuit against every row,
- * not by looking for a particular gate or wire layout. Any circuit that
- * produces the required outputs is accepted.
- */
 export function matchesCircuitGoal(circuit: Circuit, goal: CircuitGoal): boolean {
   const prepared = gatesOf(circuit)
   return !('error' in prepared) && failedRows(prepared.gates, goal).next().done === true

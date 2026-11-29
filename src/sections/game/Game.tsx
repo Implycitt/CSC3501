@@ -4,6 +4,7 @@ import LevelView from './LevelView.tsx'
 import FieldManual, { type ManualTab } from './FieldManual.tsx'
 import BootOverlay from './BootOverlay.tsx'
 import TestResetButton from './TestResetButton.tsx'
+import AudioControls from './AudioControls.tsx'
 import CrtOverlay from './CrtOverlay.tsx'
 import RecordOverlay from './RecordOverlay.tsx'
 import ShipLogOverlay from './ShipLogOverlay.tsx'
@@ -56,6 +57,8 @@ import {
   unreadLogIds,
   type StoryProgress,
 } from '../../game/story.ts'
+import { endingCues } from '../../game/audio.ts'
+import { playVoiceCue, unlockAudio } from '../../game/audioEngine.ts'
 import { TUTORIAL_SECTIONS } from '../../tutorial/index.ts'
 import { isSectionComplete, loadProgress } from '../../tutorial/progress.ts'
 
@@ -92,8 +95,6 @@ function initialStory(): StoryProgress {
   )
 }
 
-// Transmissions are not persisted one by one; the seen beat list is. Rebuild
-// the channel from it so a reload never empties MIRA's side of the story.
 function seedMessages(story: StoryProgress): LogMessage[] {
   return STORY_BEATS.filter(
     (beat) => beat.trigger !== 'chapter-complete' && story.seenBeatIds.includes(beat.id),
@@ -121,19 +122,29 @@ export default function Game() {
   const [transmission, setTransmission] = useState<LogMessage | null>(null)
   const [record, setRecord] = useState<LogFragment | null>(null)
   const [logOpen, setLogOpen] = useState(false)
+  const [endingCommitted, setEndingCommitted] = useState(false)
+  const [escOpen, setEscOpen] = useState(false)
   const deckRevealTimer = useRef<number | null>(null)
   const messageId = useRef(messages.length)
+  const bootVoicePlayed = useRef(false)
   const storyRef = useRef(story)
   const deckScreenOpen = activeSystemId === null
   const openingRecordTurn = record ? chapterTurnBeat(record.chapterId) : undefined
 
-  // The deck blueprint and level view are different heights. Without this,
-  // opening a relay keeps the old window offset and the level opens mid-page.
   useLayoutEffect(() => {
     window.scrollTo(0, 0)
   }, [deckScreenOpen])
 
-  // Let a newly completed relay play its one-shot restore once the deck plan is visible again.
+  useEffect(() => {
+    const unlock = () => unlockAudio()
+    window.addEventListener('pointerdown', unlock)
+    window.addEventListener('keydown', unlock)
+    return () => {
+      window.removeEventListener('pointerdown', unlock)
+      window.removeEventListener('keydown', unlock)
+    }
+  }, [])
+
   useEffect(() => {
     storyRef.current = story
   }, [story])
@@ -155,29 +166,49 @@ export default function Game() {
     persistCampaign(next)
   }
 
-  const commitStory = (next: StoryProgress) => {
+  const commitStory = useCallback((next: StoryProgress) => {
     if (next === storyRef.current) return
     storyRef.current = next
     setStory(next)
     persistStory(next)
-  }
+  }, [])
 
-  const revealBeat = (beat: StoryBeat | undefined) => {
-    if (!beat || storyRef.current.seenBeatIds.includes(beat.id)) return
-    commitStory(markBeatSeen(storyRef.current, beat.id))
-    messageId.current += 1
-    const message: LogMessage = {
-      id: messageId.current,
-      speaker: beat.speaker,
-      text: beat.text,
-      tone: beat.tone,
-      chapterId: beat.chapterId,
+  const revealBeat = useCallback(
+    (beat: StoryBeat | undefined) => {
+      if (!beat || storyRef.current.seenBeatIds.includes(beat.id)) return
+      commitStory(markBeatSeen(storyRef.current, beat.id))
+      messageId.current += 1
+      const message: LogMessage = {
+        id: messageId.current,
+        speaker: beat.speaker,
+        text: beat.text,
+        tone: beat.tone,
+        chapterId: beat.chapterId,
+      }
+      setMessages((current) => [...current, message])
+      const urgent = beat.trigger === 'stage-open' || beat.trigger === 'first-fail'
+      playVoiceCue(beat.id, urgent ? 'interrupt' : 'queue')
+      if (beat.trigger === 'first-fail') setTransmission(message)
+    },
+    [commitStory],
+  )
+
+  const playOpeningVoice = useCallback(() => {
+    bootVoicePlayed.current = true
+    unlockAudio()
+    const opening = stageOpenBeat('lss-relay')
+    if (!opening) return
+    if (!storyRef.current.seenBeatIds.includes(opening.id)) {
+      revealBeat(opening)
+    } else {
+      playVoiceCue(opening.id, 'interrupt')
     }
-    setMessages((current) => [...current, message])
-    // The deck feed already carries stage open/complete lines. Only a first
-    // failure interrupts the player while they are heads-down in the puzzle.
-    if (beat.trigger === 'first-fail') setTransmission(message)
-  }
+  }, [revealBeat])
+
+  useEffect(() => {
+    if (!deckScreenOpen || bootOpen) return
+    revealBeat(stageOpenBeat('lss-relay'))
+  }, [deckScreenOpen, bootOpen, revealBeat])
 
   const dismissTransmission = useCallback(() => setTransmission(null), [])
 
@@ -220,6 +251,7 @@ export default function Game() {
     const turn = chapterTurnBeat(chapter.id)
     if (recovered && !hasRecoveredLog(storyRef.current, recovered.id)) {
       commitStory(markLogRecovered(storyRef.current, recovered.id))
+      playVoiceCue(recovered.id, 'queue')
       setRecord(recovered)
     }
     revealBeat(turn)
@@ -235,6 +267,7 @@ export default function Game() {
   }
 
   const handleBegin = () => {
+    if (!bootVoicePlayed.current) playOpeningVoice()
     const next = markIntroSeen(campaign)
     commitCampaign(next)
     setBootOpen(false)
@@ -245,11 +278,11 @@ export default function Game() {
     const system = systemById(systemId)
     if (!system || !isSystemUnlocked(system, repairedSections, campaign)) return
 
-    // Leaving the deck plan ends any restore that was already on screen.
     if (deckScreenOpen) setRestoredStageIds([])
 
     const statuses = stageStatuses(system, repairedSections, campaign)
     const stage = statuses.find((status) => !status.completed && status.unlocked)?.stage ?? system.stages[system.stages.length - 1]
+    setEscOpen(false)
     setActiveSystemId(system.id)
     setActiveStageId(stage.id)
   }
@@ -261,6 +294,7 @@ export default function Game() {
 
     if (deckScreenOpen) setRestoredStageIds([])
 
+    setEscOpen(false)
     setActiveSystemId(system.id)
     setActiveStageId(stage.id)
   }
@@ -306,7 +340,11 @@ export default function Game() {
   }
 
   const handleChooseEnding = (ending: EndingId) => {
+    const [bodyCue, finalCue] = endingCues(ending)
+    playVoiceCue(bodyCue, 'interrupt')
+    playVoiceCue(finalCue, 'queue')
     commitStory(setEnding(storyRef.current, ending))
+    setEndingCommitted(true)
     commitCampaign(markVictorySeen(campaign))
     setActiveSystemId(null)
     setActiveStageId(null)
@@ -338,6 +376,7 @@ export default function Game() {
   const activeUnlocked =
     activeSystem && activeStage ? isStageUnlocked(activeSystem, activeStage, repairedSections, campaign) : false
   const logUnreadCount = unreadLogIds(story).length
+  const savedEnding = storyEnding(story) ?? null
   const endingReady =
     !story.ending &&
     !bootOpen &&
@@ -363,6 +402,20 @@ export default function Game() {
           chapterId: openingBeat.chapterId,
         }
       : latestMira ?? null)
+
+  useEffect(() => {
+    if (!deckScreenOpen) return
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      if (bootOpen || manual || record || logOpen || endingReady || endingCommitted) return
+      event.preventDefault()
+      setEscOpen((open) => !open)
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [deckScreenOpen, bootOpen, manual, record, logOpen, endingReady, endingCommitted])
 
   return (
     <div className={`mission-screen min-h-screen ${deckReveal ? 'is-deck-reveal' : ''} ${activeSystem ? 'is-level-screen' : 'is-deck-screen'}`}>
@@ -395,22 +448,45 @@ export default function Game() {
           logUnreadCount={logUnreadCount}
           logRecoveredCount={story.recoveredLogIds.length}
           onOpenLog={() => setLogOpen(true)}
-          onOpenManual={() => openManual('code')}
-          showManualCue={manualCue && !bootOpen}
-          onDismissManualCue={dismissManualCue}
           onSelectSystem={handleOpenSystem}
           onSelectStage={handleSelectStage}
         />
       )}
 
-      {/* TEMPORARY: remove with TestResetButton after playtesting. Kept off the
-          mission surface so it cannot overlap the console or be hit by accident. */}
       {!activeSystem && <TestResetButton />}
+
+      {escOpen && !activeSystem && (
+        <div
+          className="modal-scrim"
+          role="presentation"
+          onPointerDown={(event) => {
+            if (event.target === event.currentTarget) setEscOpen(false)
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="audio-menu-title"
+            className="modal-card exit-card audio-menu-card"
+          >
+            <p className="hud-label">System menu</p>
+            <h2 id="audio-menu-title">Audio</h2>
+            <p className="exit-copy">Adjust music and voice, or mute the channel. Press Esc again to return.</p>
+            <AudioControls inline />
+            <div className="exit-actions">
+              <button type="button" className="btn btn-action" autoFocus onClick={() => setEscOpen(false)}>
+                Return
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {bootOpen && (
         <BootOverlay
           onBegin={handleBegin}
           onOpenManual={() => openManual('code')}
+          onPlayOpening={playOpeningVoice}
           showManualCue={manualCue}
         />
       )}
@@ -430,10 +506,11 @@ export default function Game() {
           onReadLog={(logId) => commitStory(markLogRead(storyRef.current, logId))}
         />
       )}
-      {endingReady && (
+      {(endingReady || (endingCommitted && savedEnding)) && (
         <EndingOverlay
-          savedEnding={storyEnding(story) ?? null}
+          savedEnding={savedEnding}
           onChoose={handleChooseEnding}
+          onClose={() => setEndingCommitted(false)}
         />
       )}
       {transmission && !record && !logOpen && (

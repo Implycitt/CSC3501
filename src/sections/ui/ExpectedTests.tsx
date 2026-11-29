@@ -3,7 +3,6 @@ import type { CircuitGoal, GoalFailure, GoalReport } from '../../game/behavior.t
 
 interface ExpectedTestsProps {
   goal?: CircuitGoal
-  /** The rejected submission whose failing rows replace the examples. */
   report?: GoalReport
 }
 
@@ -11,7 +10,6 @@ const MAX_ROWS = 2
 const MAX_FAILED_ROWS = 3
 const bit = (value: boolean | undefined) => (value ? '1' : '0')
 
-/** Pick evenly spaced rows so large truth tables show both ends of the range. */
 function sampleIndices(total: number, limit: number): number[] {
   if (total <= limit) return Array.from({ length: total }, (_, index) => index)
 

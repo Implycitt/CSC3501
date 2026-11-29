@@ -15,7 +15,6 @@ export const OUT_X = CANVAS_W - MARGIN - IO_W
 export const CLICK_SLOP = 4
 export const GRID = 20
 export const PORT_HIT = 24
-/** Keep ports and their grab targets inside the board. */
 export const IO_MARGIN = PORT_HIT / 2
 export const PART_X_MIN = PORT_HIT / 2
 export const PART_X_MAX = Math.floor((CANVAS_W - PART_W - PORT_HIT / 2) / GRID) * GRID
@@ -87,13 +86,28 @@ export function anchorOf(circuit: Circuit, key: string): Point | undefined {
 }
 
 export function wirePath(a: Point, b: Point): string {
-  const bend = Math.max(40, Math.abs(b.x - a.x) / 2)
-  return `M${a.x} ${a.y} C${a.x + bend} ${a.y} ${b.x - bend} ${b.y} ${b.x} ${b.y}`
+  const midX = (a.x + b.x) / 2
+  const stepY = b.y >= a.y ? 1 : -1
+  const stepInX = Math.sign(midX - a.x) || 1
+  const stepOutX = Math.sign(b.x - midX) || 1
+  const radius = Math.max(
+    0,
+    Math.min(10, Math.abs(b.y - a.y) / 2, Math.abs(midX - a.x), Math.abs(b.x - midX)),
+  )
+  if (radius < 1) return `M${a.x} ${a.y} L${b.x} ${b.y}`
+
+  return [
+    `M${a.x} ${a.y}`,
+    `H${midX - stepInX * radius}`,
+    `Q${midX} ${a.y} ${midX} ${a.y + stepY * radius}`,
+    `V${b.y - stepY * radius}`,
+    `Q${midX} ${b.y} ${midX + stepOutX * radius} ${b.y}`,
+    `H${b.x}`,
+  ].join(' ')
 }
 
 export const snap = (value: number): number => Math.round(value / GRID) * GRID
 
-/** Nearest clear grid slot for a part added from the tray. */
 export function freePartSpot(circuit: Circuit, componentId: string): Point {
   const height = partHeight(componentId)
   const wireBoxes = circuit.wires.flatMap((wire) => {

@@ -16,7 +16,6 @@
   --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
   --font-mono: "IBM Plex Mono", "Cascadia Mono", "Segoe UI Mono", Menlo, "Lucida Console", monospace;
 
-  /* Source swatches: night, deep, hull, steel, cyan, pink, plum. */
   --swatch-night: #0f1636;
   --swatch-deep: #051c30;
   --swatch-hull: #042740;
@@ -81,6 +80,43 @@
   --accent-custom: #4a8e9a;
   --accent-custom-ink: #a8d9dd;
   --accent-custom-band: rgb(74 142 154 / 0.12);
+
+  --bench-plate: #04141a;
+  --bench-trace: rgb(105 183 182 / 0.035);
+  --bench-copper: rgb(214 111 156 / 0.035);
+  --bench-rail: #14343d;
+  --bench-rail-light: #3f727b;
+  --bench-screw: #2f5d6b;
+  --shadow-contact:
+    0 2px 2px rgb(0 0 0 / 0.5),
+    0 10px 22px rgb(0 0 0 / 0.4);
+
+  --motion-press: 90ms;
+  --motion-snap: 140ms;
+  --motion-place: 220ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 48px;
+
+  --text-xs: 10px;
+  --text-sm: 11px;
+  --text-base: 12px;
+  --text-lg: 14px;
+  --text-xl: 16px;
+  --text-2xl: 20px;
+  --text-3xl: 24px;
+  --text-4xl: 32px;
+  --text-5xl: 40px;
+  --leading-tight: 1.1;
+  --leading-snug: 1.35;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
 }
 
 :root {
@@ -90,6 +126,8 @@
 
 body {
   font-family: var(--font-mono);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
 }
 
 @layer components {

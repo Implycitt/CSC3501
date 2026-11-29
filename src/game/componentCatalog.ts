@@ -24,10 +24,6 @@ export const componentCategoryLabel = (category: ComponentCategory): string =>
 
 const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 
-/**
- * Searches the same text a player is likely to know: the part's name, id,
- * description, category, and the short behavior line from its reference.
- */
 export function componentMatchesQuery(part: ComponentDef, query: string): boolean {
   const needle = normalize(query)
   if (!needle) return true

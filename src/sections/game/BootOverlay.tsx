@@ -4,6 +4,7 @@ import { SHIP_INTELLIGENCE, SHIP_NAME, SHIP_SYSTEMS } from '../../game/ship.ts'
 interface BootOverlayProps {
   onBegin: () => void
   onOpenManual: () => void
+  onPlayOpening: () => void
   showManualCue: boolean
 }
 
@@ -14,7 +15,12 @@ const BOOT_LINES = [
   ['04', 'repair authority', 'GRANTED'],
 ] as const
 
-export default function BootOverlay({ onBegin, onOpenManual, showManualCue }: BootOverlayProps) {
+export default function BootOverlay({
+  onBegin,
+  onOpenManual,
+  onPlayOpening,
+  showManualCue,
+}: BootOverlayProps) {
   const [exiting, setExiting] = useState(false)
 
   const handleBegin = () => {
@@ -61,10 +67,17 @@ export default function BootOverlay({ onBegin, onOpenManual, showManualCue }: Bo
             <p className="mira-boot-name">{SHIP_INTELLIGENCE}</p>
             <p className="mira-boot-role">Ship intelligence // 412 days awake</p>
           </div>
-          <span className="mira-boot-live">
+          <button
+            type="button"
+            className="mira-boot-live mira-boot-audio"
+            onClick={onPlayOpening}
+            disabled={exiting}
+            aria-label="Play MIRA opening transmission"
+            title="Play opening transmission"
+          >
             <i aria-hidden="true" />
-            Channel open
-          </span>
+            Play transmission
+          </button>
         </div>
 
         <div className="mira-quote">

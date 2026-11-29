@@ -1,6 +1,3 @@
-/* Meridian workbench -------------------------------------------------------
-   One machined console per procedure. The parts bin, logic board and work
-   docket sit on a single bench grid instead of stacking six bordered boxes. */
 
 .level-screen {
   gap: 0;
@@ -51,7 +48,6 @@
   border-radius: 8px;
 }
 
-/* Panel faceplate -------------------------------------------------------- */
 
 .panel-face {
   position: relative;
@@ -123,9 +119,9 @@
   line-height: 1;
   text-transform: uppercase;
   transition:
-    border-color 120ms ease,
-    color 120ms ease,
-    background 120ms ease;
+    border-color 120ms var(--ease-out),
+    color 120ms var(--ease-out),
+    background 120ms var(--ease-out);
 }
 
 .level-action:hover {
@@ -145,7 +141,6 @@
   height: 14px;
 }
 
-/* Inset work surface ----------------------------------------------------- */
 
 .panel-unit-body {
   overflow: auto;
@@ -206,7 +201,6 @@
   margin-block: auto;
 }
 
-/* Expected test cases ---------------------------------------------------- */
 
 .expected-tests {
   flex-shrink: 0;
@@ -340,21 +334,31 @@
   color: var(--palette-ink-strong);
 }
 
-/* Board ------------------------------------------------------------------ */
 
 .level-bench-canvas {
   width: 100%;
   max-width: min(820px, calc((100dvh - 190px) * 1.4643)) !important;
   flex-shrink: 0;
   margin-inline: auto;
-  border-color: #020707;
+  border-color: #0a232c;
   border-radius: 5px;
-  background: #031016;
-  background-image: none !important;
+  background-color: var(--bench-plate);
+  background-image:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.012) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(115deg, transparent 0 46px, var(--bench-copper) 46px 47px, transparent 47px 92px),
+    repeating-linear-gradient(65deg, transparent 0 71px, rgb(105 183 182 / 0.028) 71px 72px, transparent 72px 144px),
+    radial-gradient(90% 70% at 26% 0%, rgb(38 96 110 / 0.26), transparent 58%),
+    radial-gradient(120% 90% at 50% 118%, rgb(0 0 0 / 0.5), transparent 62%),
+    repeating-linear-gradient(90deg, transparent 0 99px, var(--bench-trace) 99px 100px),
+    repeating-linear-gradient(0deg, transparent 0 79px, var(--bench-trace) 79px 80px),
+    radial-gradient(circle, rgb(36 68 87 / 0.55) 0.8px, transparent 1.3px);
+  background-size: auto, auto, auto, auto, auto, auto, auto, 20px 20px;
   box-shadow:
-    inset 0 0 0 1px #0e2a2c,
-    inset 0 0 72px rgb(0 0 0 / 0.7),
-    0 12px 26px rgb(0 0 0 / 0.32);
+    inset 0 0 0 1px #0b2a33,
+    inset 0 2px 0 rgb(255 255 255 / 0.035),
+    inset 0 22px 44px rgb(0 0 0 / 0.45),
+    inset 0 -26px 50px rgb(0 0 0 / 0.4),
+    0 14px 30px rgb(0 0 0 / 0.32);
 }
 
 .level-bench-canvas::before {
@@ -366,7 +370,6 @@
   pointer-events: none;
 }
 
-/* Parts tray ------------------------------------------------------------- */
 
 .palette-rail {
   display: flex;
@@ -428,10 +431,10 @@
   line-height: 1.2;
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.35);
   transition:
-    border-color 120ms ease,
-    background 120ms ease,
-    transform 120ms ease,
-    color 120ms ease;
+    border-color 120ms var(--ease-out),
+    background 120ms var(--ease-out),
+    transform 120ms var(--ease-out),
+    color 120ms var(--ease-out);
 }
 
 .palette-rail .palette-chip::before {
@@ -480,7 +483,6 @@
   color: var(--palette-ink-strong);
 }
 
-/* Live signals ----------------------------------------------------------- */
 
 .level-bench-stage .signal-monitor {
   display: grid;
@@ -520,9 +522,9 @@
   color: var(--palette-ink-soft);
   font-size: 10px;
   transition:
-    border-color 120ms ease,
-    background 120ms ease,
-    color 120ms ease;
+    border-color 120ms var(--ease-out),
+    background 120ms var(--ease-out),
+    color 120ms var(--ease-out);
 }
 
 .signal-pill::before {
@@ -581,7 +583,6 @@
   white-space: nowrap;
 }
 
-/* Work order docket ------------------------------------------------------ */
 
 .level-bench-side .puzzle-brief,
 .level-bench-side .procedure-strip {
@@ -665,7 +666,6 @@
   letter-spacing: 0.13em;
 }
 
-/* Bench controls --------------------------------------------------------- */
 
 .level-bench-side .inspector-rail {
   display: flex;
@@ -758,9 +758,9 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   transition:
-    border-color 120ms ease,
-    color 120ms ease,
-    background 120ms ease;
+    border-color 120ms var(--ease-out),
+    color 120ms var(--ease-out),
+    background 120ms var(--ease-out);
 }
 
 .level-bench-side .bench-submit:hover {
@@ -791,9 +791,9 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   transition:
-    border-color 120ms ease,
-    color 120ms ease,
-    background 120ms ease;
+    border-color 120ms var(--ease-out),
+    color 120ms var(--ease-out),
+    background 120ms var(--ease-out);
 }
 
 .level-bench-side .bench-reset:hover {
@@ -817,7 +817,6 @@
   }
 }
 
-/* Board parts ------------------------------------------------------------ */
 
 .level-bench-canvas .part-card {
   border: 1px solid var(--accent, var(--palette-edge-soft));
@@ -917,7 +916,6 @@
   filter: drop-shadow(0 0 4px rgb(105 183 182 / 0.45));
 }
 
-/* Input / output modules ------------------------------------------------- */
 
 .level-bench-canvas .io-node {
   border: 1px solid var(--palette-edge-soft);
@@ -959,7 +957,6 @@
   outline-offset: 2px;
 }
 
-/* Terminal handoff ------------------------------------------------------- */
 
 .terminal-unit .terminal-brief {
   max-height: 300px;
@@ -1048,7 +1045,6 @@
   background: rgb(105 183 182 / 0.2);
 }
 
-/* Responsive bench ------------------------------------------------------- */
 
 @media (min-width: 761px) {
   .level-bench > .palette-rail {
@@ -1225,9 +1221,6 @@
   }
 }
 
-/* Tactile controls --------------------------------------------------------
-   The tray reads as a grouped parts manifest, the board previews a placement
-   before release, and every live control has a visible state. */
 
 .palette-rail {
   gap: 7px;
@@ -1392,9 +1385,9 @@
   font-size: 11px;
   line-height: 1;
   transition:
-    background 100ms ease,
-    border-color 100ms ease,
-    color 100ms ease;
+    background 100ms var(--ease-out),
+    border-color 100ms var(--ease-out),
+    color 100ms var(--ease-out);
 }
 
 .palette-add {
@@ -1464,7 +1457,6 @@
   white-space: nowrap;
 }
 
-/* Board feedback ---------------------------------------------------------- */
 
 .level-bench-canvas.is-drop-ready {
   border-color: var(--palette-phosphor-dim);
@@ -1535,7 +1527,6 @@
   text-transform: uppercase;
 }
 
-/* Signal strip ------------------------------------------------------------ */
 
 .signal-monitor {
   min-height: 38px;
@@ -1586,13 +1577,15 @@
   line-height: 1;
   text-transform: uppercase;
   transition:
-    background 100ms ease,
-    box-shadow 100ms ease;
+    background 100ms var(--ease-out),
+    border-color 100ms var(--ease-out),
+    color 100ms var(--ease-out);
 }
 
 .signal-clock:hover {
+  border-color: var(--palette-amber-soft);
   background: rgb(214 111 156 / 0.16);
-  box-shadow: 0 0 12px rgb(214 111 156 / 0.16);
+  color: var(--palette-ink-strong);
 }
 
 .signal-clock b {
@@ -1632,7 +1625,6 @@
   background: var(--palette-edge-soft);
 }
 
-/* Part and port detail ---------------------------------------------------- */
 
 .part-lamp {
   width: 5px;
@@ -1715,7 +1707,6 @@
   color: var(--palette-ink-faint);
 }
 
-/* Work-order truth table -------------------------------------------------- */
 
 .puzzle-expected-count {
   color: var(--palette-ink-faint);
@@ -1843,5 +1834,710 @@
 
   .signal-monitor-hint {
     display: none;
+  }
+}
+
+.bench-chrome {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.bench-rail {
+  position: absolute;
+  z-index: 1;
+  background: linear-gradient(180deg, var(--bench-rail-light), var(--bench-rail) 38%, #071a20 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 1px 3px rgb(0 0 0 / 0.65);
+  opacity: 0.9;
+}
+
+.bench-rail.is-top {
+  top: 5px;
+  right: 17px;
+  left: 17px;
+  height: 5px;
+  border-radius: 2px;
+}
+
+.bench-rail.is-bottom {
+  right: 17px;
+  bottom: 5px;
+  left: 17px;
+  height: 5px;
+  border-radius: 2px;
+  background: linear-gradient(0deg, var(--bench-rail-light), var(--bench-rail) 38%, #071a20 100%);
+}
+
+.bench-rail.is-left,
+.bench-rail.is-right {
+  top: 17px;
+  bottom: 17px;
+  width: 5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--bench-rail-light), var(--bench-rail) 38%, #071a20 100%);
+}
+
+.bench-rail.is-left {
+  left: 5px;
+}
+
+.bench-rail.is-right {
+  right: 5px;
+  background: linear-gradient(270deg, var(--bench-rail-light), var(--bench-rail) 38%, #071a20 100%);
+}
+
+.bench-caution {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 1;
+  width: min(180px, 28%);
+  height: 3px;
+  transform: translateX(-50%);
+  border: 1px solid rgb(0 0 0 / 0.45);
+  border-radius: 1px;
+  background: repeating-linear-gradient(
+    135deg,
+    rgb(214 111 156 / 0.72) 0 5px,
+    rgb(4 20 26 / 0.3) 5px 10px
+  );
+  opacity: 0.62;
+}
+
+.bench-light {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(58% 42% at 22% -8%, rgb(178 225 222 / 0.12), transparent 68%),
+    radial-gradient(90% 60% at 82% 8%, rgb(105 183 182 / 0.035), transparent 64%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.025), transparent 12%);
+}
+
+.bench-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    transparent 42%,
+    rgb(0 10 14 / 0.38) 78%,
+    rgb(0 7 10 / 0.62) 100%
+  );
+}
+
+.bench-screw {
+  position: absolute;
+  z-index: 2;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #6d99a4, var(--bench-screw) 58%, #0a1e25 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.55),
+    0 1px 1px rgb(0 0 0 / 0.5);
+  opacity: 0.8;
+}
+
+.bench-screw.is-nw {
+  top: 11px;
+  left: 11px;
+}
+
+.bench-screw.is-ne {
+  top: 11px;
+  right: 11px;
+}
+
+.bench-screw.is-sw {
+  bottom: 11px;
+  left: 11px;
+}
+
+.bench-screw.is-se {
+  bottom: 11px;
+  right: 11px;
+}
+
+.bench-stencil {
+  position: absolute;
+  bottom: 12px;
+  left: 22px;
+  z-index: 2;
+  color: rgb(105 183 182 / 0.24);
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.bench-stencil.is-code {
+  color: rgb(214 111 156 / 0.38);
+  letter-spacing: 0.2em;
+}
+
+.bench-stencil.is-service {
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgb(105 183 182 / 0.15);
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+}
+
+.bench-stencil.is-far {
+  right: 22px;
+  left: auto;
+}
+
+.bench-empty {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  display: flex;
+  width: 220px;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  translate: -50% -50%;
+  color: rgb(143 185 191 / 0.55);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.bench-empty-part {
+  position: relative;
+  width: 156px;
+  border: 1px dashed rgb(105 183 182 / 0.45);
+  border-radius: 5px;
+  background: rgb(3 18 24 / 0.32);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.35),
+    0 8px 18px rgb(0 0 0 / 0.25);
+  opacity: 0.72;
+  text-align: left;
+}
+
+.bench-empty-part::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border: 1px dashed rgb(105 183 182 / 0.16);
+  border-radius: 9px;
+}
+
+.bench-empty-strip {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  border-radius: 5px 5px 0 0;
+  background: var(--accent, var(--palette-edge));
+  opacity: 0.8;
+}
+
+.bench-empty-head {
+  display: flex;
+  height: 26px;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid rgb(105 183 182 / 0.16);
+  background:
+    linear-gradient(90deg, var(--accent-band, transparent), transparent 78%),
+    rgb(0 0 0 / 0.12);
+  padding: 0 7px;
+}
+
+.bench-empty-glyph {
+  width: 26px;
+  height: 16px;
+  flex: 0 0 26px;
+  color: var(--accent-ink, var(--palette-ink));
+  opacity: 0.7;
+}
+
+.bench-empty-head span {
+  overflow: hidden;
+  color: var(--palette-ink-strong);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.bench-empty-lamp {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
+  margin-left: auto;
+  border: 1px solid var(--accent, var(--palette-line));
+  border-radius: 50%;
+  background: transparent;
+}
+
+.bench-empty-row {
+  position: relative;
+  height: 24px;
+}
+
+.bench-empty-row + .bench-empty-row {
+  box-shadow: inset 0 1px 0 rgb(0 0 0 / 0.25);
+}
+
+.bench-empty-port {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  transform: translateY(-50%);
+  border: 1px solid var(--accent, var(--palette-edge));
+  background: #04151a;
+  opacity: 0.85;
+}
+
+.bench-empty-port.is-in {
+  left: -5px;
+  border-radius: 2px;
+}
+
+.bench-empty-port.is-out {
+  right: -5px;
+  border-radius: 50%;
+}
+
+.bench-empty-label {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--palette-ink-dim);
+  font-size: 8px;
+  line-height: 1;
+}
+
+.bench-empty-label.is-in {
+  left: 11px;
+}
+
+.bench-empty-label.is-out {
+  right: 11px;
+}
+
+.bench-empty-note {
+  position: absolute;
+  right: 7px;
+  bottom: 2px;
+  color: rgb(105 183 182 / 0.45);
+  font-size: 6.5px;
+  letter-spacing: 0.13em;
+}
+
+.bench-empty-plate {
+  display: grid;
+  width: 156px;
+  height: 96px;
+  place-items: center;
+  border: 1px dashed rgb(105 183 182 / 0.28);
+  border-radius: 5px;
+  background: rgb(3 18 24 / 0.22);
+  color: rgb(143 185 191 / 0.5);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+
+.bench-empty-plate i {
+  width: 38px;
+  height: 1px;
+  background: rgb(105 183 182 / 0.25);
+}
+
+.bench-empty em {
+  max-width: 210px;
+  color: rgb(105 183 182 / 0.4);
+  font-size: 7px;
+  font-style: normal;
+  letter-spacing: 0.13em;
+  line-height: 1.4;
+}
+
+
+.level-bench-canvas .part-card {
+  border-radius: 5px;
+  background:
+    radial-gradient(140% 110% at 8% 0%, rgb(255 255 255 / 0.06), transparent 42%),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.012) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, rgb(255 255 255 / 0.055), transparent 40%),
+    linear-gradient(180deg, #0e2933, #081a21 58%, #06151b);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    inset 0 -1px 0 rgb(0 0 0 / 0.85),
+    var(--shadow-contact);
+  animation: part-seat var(--motion-place) var(--ease-out) both;
+}
+
+.level-bench-canvas .part-card:not(.is-selected):hover {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.09),
+    inset 0 -1px 0 rgb(0 0 0 / 0.85),
+    0 3px 4px rgb(0 0 0 / 0.5),
+    0 14px 26px rgb(0 0 0 / 0.48);
+}
+
+.level-bench-canvas .part-card:active {
+  animation: none;
+  box-shadow:
+    inset 0 0 0 1px rgb(105 183 182 / 0.25),
+    0 16px 34px rgb(0 0 0 / 0.55);
+}
+
+.level-bench-canvas .part-card.is-selected {
+  box-shadow:
+    0 0 0 1px var(--palette-phosphor),
+    0 0 22px rgb(105 183 182 / 0.2),
+    inset 0 0 0 1px rgb(0 0 0 / 0.5);
+}
+
+.part-strip {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 3px;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(90deg, var(--accent, var(--palette-edge)), transparent 90%);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.level-bench-canvas .part-card::before,
+.level-bench-canvas .part-card::after {
+  content: '';
+  position: absolute;
+  top: 30px;
+  bottom: 6px;
+  width: 3px;
+  background: repeating-linear-gradient(180deg, rgb(105 183 182 / 0.42) 0 2px, transparent 2px 7px);
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.level-bench-canvas .part-card::before {
+  left: -1px;
+}
+
+.level-bench-canvas .part-card::after {
+  right: -1px;
+}
+
+.level-bench-canvas .part-head {
+  border-bottom-color: rgb(0 0 0 / 0.55);
+  background:
+    linear-gradient(90deg, var(--accent-band, transparent), transparent 72%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(0 0 0 / 0.16));
+}
+
+.level-bench-canvas .part-head > span:not([aria-hidden]) {
+  color: var(--palette-ink-strong);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.level-bench-canvas .part-glyph {
+  width: 26px;
+  height: 16px;
+  flex: 0 0 26px;
+}
+
+.level-bench-canvas .part-row + .part-row {
+  box-shadow: inset 0 1px 0 rgb(0 0 0 / 0.25);
+}
+
+.level-bench-canvas .part-port-label {
+  color: var(--palette-ink-dim);
+  font-size: 11px;
+}
+
+.level-bench-canvas .port-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 13px;
+  height: 13px;
+  transform: translate(-50%, -50%);
+  place-items: center;
+  border: 1.5px solid #35697a;
+  background: #04151a;
+  color: #04151a;
+  font-family: var(--font-mono);
+  font-size: 7px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.5),
+    0 0 0 3px rgb(4 21 26 / 0.85);
+  transition:
+    border-color var(--motion-snap) var(--ease-out),
+    background var(--motion-snap) var(--ease-out),
+    box-shadow var(--motion-snap) var(--ease-out);
+}
+
+.level-bench-canvas .port-dot.port-dot-in {
+  border-radius: 2px;
+}
+
+.level-bench-canvas .port-dot.port-dot-out {
+  border-radius: 50%;
+}
+
+.level-bench-canvas .port-dot.is-high {
+  border-color: var(--palette-phosphor);
+  background: var(--palette-phosphor);
+  box-shadow:
+    0 0 0 2px rgb(4 21 26 / 0.9),
+    0 0 10px rgb(105 183 182 / 0.5);
+}
+
+.level-bench-canvas .port-dot.is-traced {
+  border-color: #dff4f2;
+  box-shadow:
+    0 0 0 3px rgb(105 183 182 / 0.22),
+    0 0 14px rgb(105 183 182 / 0.55);
+}
+
+.level-bench-canvas.is-tracing .part-card,
+.level-bench-canvas.is-tracing .io-node {
+  opacity: 0.45;
+}
+
+.level-bench-canvas.is-tracing .part-card.is-traced,
+.level-bench-canvas.is-tracing .io-node.is-traced {
+  opacity: 1;
+}
+
+.level-bench-canvas .io-node {
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.5),
+    var(--shadow-contact);
+}
+
+.io-node-bit {
+  position: absolute;
+  top: 1px;
+  right: 5px;
+  color: var(--palette-ink-faint);
+  font-size: 6.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.level-bench-canvas .io-node.is-high .io-node-bit {
+  color: var(--palette-phosphor);
+}
+
+.level-bench-canvas .wire-line {
+  stroke-linecap: round;
+  transition: opacity var(--motion-snap) var(--ease-out);
+}
+
+.level-bench-canvas .wire-idle {
+  stroke: #3f6b78;
+  stroke-dasharray: 2 4;
+}
+
+.level-bench-canvas .wire-live {
+  stroke: var(--palette-phosphor);
+  filter: none;
+}
+
+.level-bench-canvas .wire-line.is-dim {
+  opacity: 0.2;
+}
+
+.level-bench-canvas .wire-line.is-traced {
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+}
+
+.wire-glow {
+  stroke: rgb(105 183 182 / 0.16);
+  stroke-linecap: round;
+}
+
+.wire-flow {
+  stroke: #dff4f2;
+  stroke-width: 2;
+  opacity: 0.8;
+  stroke-dasharray: 2 15;
+  animation: wire-flow 320ms var(--ease-out) infinite;
+  pointer-events: none;
+}
+
+.wire-tag rect {
+  fill: rgb(3 20 26 / 0.94);
+  stroke: rgb(105 183 182 / 0.45);
+  stroke-width: 1;
+}
+
+.wire-tag text {
+  fill: var(--palette-ink-strong);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.04em;
+}
+
+.level-bench-canvas.is-wiring .port-dot {
+  animation: port-ready 260ms var(--ease-out) infinite;
+}
+
+.level-bench-canvas.is-ticking .wire-flow {
+  opacity: 1;
+  animation-duration: 220ms;
+}
+
+.level-bench-canvas.is-ticking .part-lamp.is-live {
+  animation: relay-flash 240ms var(--ease-out) 2;
+}
+
+.level-bench-canvas.is-refused {
+  border-color: var(--palette-ink-danger);
+  animation: bench-refuse 220ms ease-out;
+}
+
+.level-bench-canvas.is-refused .port-dot {
+  border-color: var(--palette-ink-danger);
+}
+
+.level-bench-stage .signal-monitor {
+  position: relative;
+  z-index: 3;
+  margin-bottom: -8px;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  border-bottom-color: #04141a;
+  border-radius: 5px 5px 0 0;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 60%),
+    linear-gradient(180deg, #0c2731, #071a20);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    inset 0 -1px 0 #000,
+    0 8px 18px rgb(0 0 0 / 0.35);
+}
+
+.level-bench-stage .signal-monitor::-webkit-scrollbar {
+  display: none;
+}
+
+.level-bench-stage .signal-monitor::after {
+  content: '';
+  position: absolute;
+  right: 10%;
+  bottom: 0;
+  left: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(105 183 182 / 0.35), transparent);
+  pointer-events: none;
+}
+
+.level-bench-stage .signal-pill {
+  border-radius: 2px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 1px 0 #000;
+}
+
+.level-bench-stage .signal-pill.is-traced {
+  border-color: var(--palette-phosphor);
+  box-shadow:
+    0 0 0 1px rgb(105 183 182 / 0.22),
+    0 0 12px rgb(105 183 182 / 0.22);
+}
+
+.signal-clock {
+  transition:
+    transform var(--motion-press) var(--ease-out),
+    background 100ms var(--ease-out),
+    border-color 100ms var(--ease-out);
+}
+
+.signal-clock:active {
+  transform: translateY(1px);
+}
+
+@keyframes part-seat {
+  from {
+    transform: scale(0.98);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes wire-flow {
+  to {
+    stroke-dashoffset: -17;
+  }
+}
+
+@keyframes port-ready {
+  50% {
+    border-color: #dff4f2;
+  }
+}
+
+@keyframes relay-flash {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes bench-refuse {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  30% {
+    translate: -2px 0;
+  }
+  65% {
+    translate: 2px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level-bench-canvas .part-card,
+  .level-bench-canvas.is-wiring .port-dot,
+  .level-bench-canvas.is-ticking .part-lamp.is-live,
+  .level-bench-canvas.is-refused {
+    animation: none;
+  }
+
+  .wire-flow {
+    display: none;
+  }
+
+  .level-action,
+  .palette-rail .palette-chip,
+  .palette-add,
+  .palette-doc,
+  .signal-pill,
+  .signal-clock,
+  .level-bench-side .bench-submit,
+  .level-bench-side .bench-reset,
+  .level-bench-canvas .wire-line,
+  .level-bench-canvas .port-dot {
+    transition: none;
+  }
+
+  .signal-clock:active {
+    transform: none;
   }
 }

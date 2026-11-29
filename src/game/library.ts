@@ -212,7 +212,6 @@ export function designsUsing(designs: SavedDesign[], id: string): SavedDesign[] 
   return designs.filter((design) => design.circuit.parts.some((part) => part.componentId === defId))
 }
 
-/** Removes everything the game has saved except the player's saved designs. */
 export function resetProgress(storage: Pick<Storage, 'length' | 'key' | 'removeItem'>): void {
   const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index))
   for (const key of keys) {

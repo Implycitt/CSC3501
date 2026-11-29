@@ -10,8 +10,11 @@ interface IoNodeProps {
   position: Point
   lit: boolean
   value: boolean | undefined
+  net?: string
+  traced?: boolean
   onMove: (key: string, e: ReactPointerEvent) => void
   onWire: (key: string, e: ReactPointerEvent) => void
+  onTrace?: (net: string | null) => void
 }
 
 export default function IoNode({
@@ -20,22 +23,27 @@ export default function IoNode({
   position,
   lit,
   value,
+  net,
+  traced = false,
   onMove,
   onWire,
+  onTrace,
 }: IoNodeProps) {
   const key = `${kind}:${name}`
   const type = kind === 'in' ? 'Input' : 'Output'
+  const portKind = kind === 'in' ? 'out' : 'in'
 
   return (
     <div
       data-node={key}
       onPointerDown={(e) => onMove(key, e)}
-      className={`io-node absolute flex cursor-move items-center justify-center${lit ? ' is-high' : ''}`}
+      className={`io-node absolute flex cursor-move items-center justify-center${lit ? ' is-high' : ''}${traced ? ' is-traced' : ''}`}
       style={{ left: position.x, top: position.y, width: IO_W, height: IO_H }}
       title={`${type} ${name} is ${bit(value)}. Drag to move.`}
       aria-label={`${type} ${name} is ${bit(value)}. Drag to move.`}
     >
       <span className="io-node-name">{name}</span>
+      <b className="io-node-bit">{bit(value)}</b>
 
       <div
         data-port={key}
@@ -46,8 +54,10 @@ export default function IoNode({
           e.stopPropagation()
           onWire(key, e)
         }}
+        onPointerEnter={() => net && onTrace?.(net)}
+        onPointerLeave={() => onTrace?.(null)}
       >
-        <PortDot lit={lit} />
+        <PortDot lit={lit} kind={portKind} traced={traced} />
       </div>
     </div>
   )

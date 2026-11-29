@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { allComponents, builtId, getComponent } from '../../game/registry.ts'
 import { checkCircuitGoal, type GoalReport } from '../../game/behavior.ts'
-import { connectWire, EMPTY_CIRCUIT, rekeyCircuit, type Circuit, type PlacedPart, type Wire } from '../../game/circuit.ts'
+import {
+  connectWire,
+  EMPTY_CIRCUIT,
+  netOf,
+  rekeyCircuit,
+  type Circuit,
+  type PlacedPart,
+  type Wire,
+} from '../../game/circuit.ts'
 import { addDesign, designsUsing, loadDesigns, removeDesign, type SavedDesign } from '../../game/library.ts'
 import {
   CANVAS_H,
@@ -22,6 +30,8 @@ import {
 } from './geometry.ts'
 import { advance, createSim, type Sim } from './simulator.ts'
 import PartShape from './PartShape.tsx'
+import PartGlyph from './skins/PartGlyph.tsx'
+import { accentClass, skinFor } from './skins/index.ts'
 import IoNode from './IoNode.tsx'
 import WireLayer from './WireLayer.tsx'
 import Palette from './Palette.tsx'
@@ -47,6 +57,7 @@ import type { TutorialSection } from '../../tutorial/types.ts'
 import { featuresFor } from '../../tutorial/features.ts'
 import { gateLimitFor } from '../../tutorial/gateLimits.ts'
 import { clearBenchSnapshot, loadBenchSnapshot, saveBenchSnapshot } from './benchSnapshot.ts'
+import { playBenchCue } from '../../game/audioEngine.ts'
 import type { ManualTab } from '../game/FieldManual.tsx'
 
 type Drag =
@@ -67,10 +78,25 @@ type Drag =
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 
+function netsChanged(previous: Sim, next: Sim): boolean {
+  if (previous.nets.size !== next.nets.size) return true
+  for (const [net, value] of next.nets) {
+    if (previous.nets.get(net) !== value) return true
+  }
+  return false
+}
+
 interface UiSectionProps {
   focusSectionId?: string
+  benchCode?: string
   onSectionComplete?: (sectionId: string) => void
   onOpenManual?: (tab: ManualTab, section?: string) => void
+}
+
+function benchStencil(code?: string): string {
+  if (!code) return 'BAY 01'
+  const [deck, bay] = code.split('-')
+  return bay ? `${deck.toUpperCase()} / BAY ${bay}` : code.toUpperCase()
 }
 
 let nextUid = 1
@@ -115,7 +141,7 @@ function initialBench(sections: TutorialSection[], focusSectionId?: string): Ini
   }
 }
 
-function Build({ focusSectionId, onSectionComplete, onOpenManual }: UiSectionProps) {
+function Build({ focusSectionId, benchCode, onSectionComplete, onOpenManual }: UiSectionProps) {
   const sections = focusSectionId
     ? TUTORIAL_SECTIONS.filter((section) => section.id === focusSectionId)
     : TUTORIAL_SECTIONS
@@ -132,8 +158,13 @@ function Build({ focusSectionId, onSectionComplete, onOpenManual }: UiSectionPro
   const [status, setStatus] = useState('')
   const [submission, setSubmission] = useState<Submission | null>(null)
   const [scale, setScale] = useState(1)
+  const [traceNet, setTraceNet] = useState<string | null>(null)
+  const [refused, setRefused] = useState(false)
+  const [ticking, setTicking] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLDivElement>(null)
+  const refuseTimer = useRef<number | undefined>(undefined)
+  const tickTimer = useRef<number | undefined>(undefined)
 
   useEffect(() => {
     const element = canvasRef.current
@@ -149,6 +180,13 @@ function Build({ focusSectionId, onSectionComplete, onOpenManual }: UiSectionPro
     return () => {
       observer.disconnect()
       window.removeEventListener('resize', update)
+    }
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      window.clearTimeout(refuseTimer.current)
+      window.clearTimeout(tickTimer.current)
     }
   }, [])
 
@@ -228,6 +266,7 @@ function Build({ focusSectionId, onSectionComplete, onOpenManual }: UiSectionPro
 
   const commit = (next: Circuit) => {
     const nextSim = createSim(next)
+    setTraceNet(null)
     setCircuit(next)
     setSim(nextSim)
     setSubmission(null)
@@ -254,6 +293,18 @@ function Build({ focusSectionId, onSectionComplete, onOpenManual }: UiSectionPro
 
   const capture = (e: { pointerId: number }) => rootRef.current?.setPointerCapture(e.pointerId)
 
+  const refuse = () => {
+    setRefused(true)
+    window.clearTimeout(refuseTimer.current)
+    refuseTimer.current = window.setTimeout(() => setRefused(false), 260)
+  }
+
+  const flashTick = () => {
+    setTicking(true)
+    window.clearTimeout(tickTimer.current)
+    tickTimer.current = window.setTimeout(() => setTicking(false), 560)
+  }
+
   const startPalette = (componentId: string, e: ReactPointerEvent) => {
     capture(e)
     setDrag({
@@ -277,6 +328,7 @@ function Build({ focusSectionId, onSectionComplete, onOpenManual }: UiSectionPro
     const point = canvasPoint(e.clientX, e.clientY)
     setSelected(null)
     setSelectedPart(uid)
+    setTraceNet(null)
     setDrag({ kind: 'part', uid, offsetX: point.x - part.x, offsetY: point.y - part.y })
 
     if (circuit.parts[circuit.parts.length - 1]?.uid !== uid) {
@@ -288,6 +340,7 @@ function Build({ focusSectionId, onSectionComplete, onOpenManual }: UiSectionPro
     capture(e)
     setSelected(null)
     setSelectedPart(null)
+    setTraceNet(null)
     const base = ioPos(circuit, key)
     const point = canvasPoint(e.clientX, e.clientY)
     setDrag({ kind: 'io', key, offsetX: point.x - base.x, offsetY: point.y - base.y })
@@ -295,6 +348,7 @@ function Build({ focusSectionId, onSectionComplete, onOpenManual }: UiSectionPro
 
   const startWire = (key: string, e: ReactPointerEvent) => {
     capture(e)
+    setTraceNet(null)
     const point = canvasPoint(e.clientX, e.clientY)
     const pending = circuit.wires.find((wire) => wire.to === key)
     setDrag({ kind: 'wire', from: key, startX: e.clientX, startY: e.clientY, x: point.x, y: point.y, pending })
@@ -386,6 +440,7 @@ function Build({ focusSectionId, onSectionComplete, onOpenManual }: UiSectionPro
       y: clamp(y, 0, CANVAS_H - partHeight(componentId)),
     }
     setSelected(null)
+    playBenchCue('place')
     commit({ ...circuit, parts: [...circuit.parts, part] })
   }
 
@@ -410,7 +465,18 @@ function Build({ focusSectionId, onSectionComplete, onOpenManual }: UiSectionPro
     if (drag.kind !== 'wire') return
 
     const target = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-port]')?.dataset.port
-    if (target && target !== drag.from) commit(connectWire(circuit, drag.from, target, portsOf))
+    if (target && target !== drag.from) {
+      const next = connectWire(circuit, drag.from, target, portsOf)
+      if (next === circuit) {
+        refuse()
+        playBenchCue('fault')
+      } else {
+        commit(next)
+        playBenchCue('snap')
+      }
+    } else if (target) {
+      refuse()
+    }
     setSelected(null)
   }
 
@@ -418,6 +484,7 @@ function Build({ focusSectionId, onSectionComplete, onOpenManual }: UiSectionPro
     const prefix = `part:${uid}:`
     setSelected(null)
     setSelectedPart(null)
+    playBenchCue('remove')
     commit({
       ...circuit,
       parts: circuit.parts.filter((part) => part.uid !== uid),
@@ -427,6 +494,7 @@ function Build({ focusSectionId, onSectionComplete, onOpenManual }: UiSectionPro
 
   const removeWire = (wire: Wire) => {
     setSelected(null)
+    playBenchCue('remove')
     commit({ ...circuit, wires: circuit.wires.filter((candidate) => candidate !== wire) })
   }
 
@@ -449,12 +517,17 @@ function Build({ focusSectionId, onSectionComplete, onOpenManual }: UiSectionPro
   }
 
   const toggleInput = (name: string) => {
+    playBenchCue('switch')
     const next = advance(sim, { ...sim.values, [name]: !sim.values[name] }, false)
+    if (netsChanged(sim, next)) playBenchCue('relay')
     setSim(next)
     if (!focusSectionId) settleTutorial(circuit, next)
   }
   const clockTick = () => {
+    flashTick()
+    playBenchCue('tick')
     const next = advance(sim, sim.values, true)
+    if (netsChanged(sim, next)) playBenchCue('relay')
     setSim(next)
     if (focusSectionId) {
       setTutorial((current) => ({ ...current, ticks: current.ticks + 1 }))
@@ -470,6 +543,7 @@ function Build({ focusSectionId, onSectionComplete, onOpenManual }: UiSectionPro
     if (next !== tutorial) {
       setSubmission(null)
       applySession(next)
+      playBenchCue('relay')
       return
     }
 
@@ -483,6 +557,10 @@ function Build({ focusSectionId, onSectionComplete, onOpenManual }: UiSectionPro
       note = `Not accepted — ${report.failures.length} of ${report.checked} ${noun} failed. See Failed cases above.`
     }
     setSubmission({ note, report: rejected })
+    if (rejected) {
+      refuse()
+      playBenchCue('fault')
+    }
   }
 
   const saveBuilt = () => {
@@ -559,9 +637,14 @@ function Build({ focusSectionId, onSectionComplete, onOpenManual }: UiSectionPro
 
   const parts = allComponents()
   const selectedPartDef = circuit.parts.find((part) => part.uid === selectedPart)
-  // Campaign boards expose only the parts relevant to their procedure, even
-  // while paused; the free bench shows the full catalogue.
   const preferred = (activeSection ?? focusedSection)?.components ?? []
+  const emptyPartId = preferred[0]
+  const emptyPart = emptyPartId ? getComponent(emptyPartId) : undefined
+  const emptySkin = emptyPartId ? skinFor(emptyPartId) : null
+  const emptyPorts = emptyPartId ? portsOf(emptyPartId) : undefined
+  const emptyRows = emptyPorts
+    ? Math.max(emptyPorts.inputs.length, emptyPorts.outputs.length, 1)
+    : 0
   const baseParts = parts
     .filter(
       (component) =>
@@ -573,6 +656,11 @@ function Build({ focusSectionId, onSectionComplete, onOpenManual }: UiSectionPro
   const wireStart = wireDrag ? anchorOf(circuit, wireDrag.from) : undefined
   const wireSnap = wireDrag?.target ? anchorOf(circuit, wireDrag.target) : undefined
   const ghost = wireStart && wireDrag ? { a: wireStart, b: wireSnap ?? { x: wireDrag.x, y: wireDrag.y } } : null
+
+  const netInto = (key: string) => {
+    const wire = circuit.wires.find((candidate) => candidate.to === key)
+    return wire ? netOf(wire.from) : undefined
+  }
 
   const paletteDrag = drag?.kind === 'palette' && drag.overBoard ? drag : null
   const paletteGhost = paletteDrag
@@ -664,7 +752,16 @@ function Build({ focusSectionId, onSectionComplete, onOpenManual }: UiSectionPro
 
         <div className={focusSectionId ? 'level-bench-stage' : 'contents'}>
           {focusSectionId && (
-            <SignalMonitor circuit={circuit} sim={sim} ticks={tutorial.ticks} onToggle={toggleInput} onTick={clockTick} />
+            <SignalMonitor
+              circuit={circuit}
+              sim={sim}
+              ticks={tutorial.ticks}
+              onToggle={toggleInput}
+              onTick={clockTick}
+              traceNet={traceNet}
+              onTrace={setTraceNet}
+              netForOutput={(name) => netInto(`out:${name}`)}
+            />
           )}
 
           <div
@@ -675,7 +772,7 @@ function Build({ focusSectionId, onSectionComplete, onOpenManual }: UiSectionPro
               setSelected(null)
               setSelectedPart(null)
             }}
-            className={`canvas-grid relative w-full overflow-hidden border edge-soft${focusSectionId ? ' level-bench-canvas' : ''}${wireDrag ? ' is-wiring' : ''}${paletteDrag ? ' is-drop-ready' : ''}`}
+            className={`canvas-grid relative w-full overflow-hidden border edge-soft${focusSectionId ? ' level-bench-canvas' : ''}${wireDrag ? ' is-wiring' : ''}${paletteDrag ? ' is-drop-ready' : ''}${traceNet ? ' is-tracing' : ''}${refused ? ' is-refused' : ''}${ticking ? ' is-ticking' : ''}`}
             style={{
               maxWidth: CANVAS_W,
               aspectRatio: `${CANVAS_W} / ${CANVAS_H}`,
@@ -685,12 +782,72 @@ function Build({ focusSectionId, onSectionComplete, onOpenManual }: UiSectionPro
               className="absolute left-0 top-0"
             style={{ width: CANVAS_W, height: CANVAS_H, transform: `scale(${scale})`, transformOrigin: 'top left' }}
           >
+            <div className="bench-chrome" aria-hidden="true">
+              <i className="bench-rail is-top" />
+              <i className="bench-rail is-right" />
+              <i className="bench-rail is-bottom" />
+              <i className="bench-rail is-left" />
+              <i className="bench-caution" />
+              <i className="bench-light" />
+              <i className="bench-vignette" />
+              <i className="bench-screw is-nw" />
+              <i className="bench-screw is-ne" />
+              <i className="bench-screw is-sw" />
+              <i className="bench-screw is-se" />
+              <span className="bench-stencil is-code">{benchStencil(benchCode)}</span>
+              <span className="bench-stencil is-service">MIRA · SERVICE BENCH</span>
+              <span className="bench-stencil is-far">ISV MERIDIAN</span>
+            </div>
+
+            {circuit.parts.length === 0 && !paletteGhost && (
+              <div className="bench-empty" aria-hidden="true">
+                {emptyPart && emptySkin ? (
+                  <div
+                    className={`bench-empty-part ${accentClass(emptySkin.accent)}`}
+                    style={{ height: emptyPartId ? partHeight(emptyPartId) : undefined }}
+                  >
+                    <i className="bench-empty-strip" />
+                    <div className="bench-empty-head">
+                      <PartGlyph
+                        glyph={emptySkin.glyph}
+                        image={emptySkin.image}
+                        className="bench-empty-glyph"
+                      />
+                      <span>{emptyPart.name}</span>
+                      <i className="bench-empty-lamp" />
+                    </div>
+                    {Array.from({ length: emptyRows }, (_, row) => {
+                      const input = emptyPorts?.inputs[row]
+                      const output = emptyPorts?.outputs[row]
+                      return (
+                        <div className="bench-empty-row" key={row}>
+                          {input && <i className="bench-empty-port is-in" />}
+                          {input && <span className="bench-empty-label is-in">{input}</span>}
+                          {output && <i className="bench-empty-port is-out" />}
+                          {output && <span className="bench-empty-label is-out">{output}</span>}
+                        </div>
+                      )
+                    })}
+                    <span className="bench-empty-note">seat here</span>
+                  </div>
+                ) : (
+                  <div className="bench-empty-plate">
+                    <span>Empty bay</span>
+                    <i />
+                  </div>
+                )}
+                <em>{emptyPart ? `drag ${emptyPart.name} from the tray` : 'drag a part from the tray'}</em>
+              </div>
+            )}
+
             <WireLayer
               circuit={circuit}
               nets={sim.nets}
               selected={selected}
               ghost={ghost}
               snapAt={wireSnap}
+              traceNet={traceNet}
+              onTrace={setTraceNet}
               onSelect={setSelected}
               onEdit={editWire}
             />
@@ -716,14 +873,18 @@ function Build({ focusSectionId, onSectionComplete, onOpenManual }: UiSectionPro
                   position={ioPos(circuit, key)}
                   lit={sim.nets.get(name) === true}
                   value={sim.values[name]}
+                  net={name}
+                  traced={traceNet === name}
                   onMove={startIO}
                   onWire={startWire}
+                  onTrace={setTraceNet}
                 />
               )
             })}
 
             {circuit.outputs.map((name) => {
               const key = `out:${name}`
+              const net = netInto(key)
               return (
                 <IoNode
                   key={key}
@@ -732,8 +893,11 @@ function Build({ focusSectionId, onSectionComplete, onOpenManual }: UiSectionPro
                   position={ioPos(circuit, key)}
                   lit={sim.nets.get(name) === true}
                   value={sim.nets.get(name)}
+                  net={net}
+                  traced={net !== undefined && traceNet === net}
                   onMove={startIO}
                   onWire={startWire}
+                  onTrace={setTraceNet}
                 />
               )
             })}
@@ -745,6 +909,8 @@ function Build({ focusSectionId, onSectionComplete, onOpenManual }: UiSectionPro
                 wires={circuit.wires}
                 nets={sim.nets}
                 selected={part.uid === selectedPart}
+                traceNet={traceNet}
+                onTrace={setTraceNet}
                 onMove={startPart}
                 onWire={startWire}
                 onRemove={removePart}

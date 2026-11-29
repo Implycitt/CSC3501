@@ -1,10 +1,5 @@
 import type { TutorialSection } from './types.ts'
 
-/**
- * Gate count used by each board's reference build. The budget is this count
- * plus two spare gates, so the reference build always fits and there is room
- * to try a different arrangement.
- */
 export const REFERENCE_GATE_COUNTS: Record<string, number> = {
   'intro-and': 1,
   'intro-or': 1,

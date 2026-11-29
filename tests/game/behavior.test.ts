@@ -10,7 +10,6 @@ const goalOf = (sectionId: string): CircuitGoal => {
   return goal
 }
 
-/** One AND gate with both inputs fed from `a`, so the output follows `a`. */
 const echoA: Circuit = {
   parts: [{ uid: 'p1', componentId: 'and', x: 0, y: 0 }],
   wires: [

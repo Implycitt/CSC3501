@@ -1,7 +1,5 @@
 import { resetProgress } from '../../game/library.ts'
 
-// TEMPORARY testing control. Remove this component and its render in Game.tsx
-// once playtesting is finished.
 export default function TestResetButton() {
   const confirmReset = () => {
     if (!window.confirm('Reset all circuit, firmware, campaign, and story progress? Saved custom parts will stay.')) {

@@ -4,7 +4,6 @@ import type { StorageLike } from './library.ts'
 export const CAMPAIGN_KEY = 'csc3501.campaign.v1'
 
 export interface CampaignProgress {
-  /** IDs of completed firmware stages. Circuit stages live in tutorial progress. */
   firmware: string[]
   introSeen: boolean
   victorySeen: boolean
@@ -73,7 +72,6 @@ export function parseCampaign(raw: string | null): CampaignProgress {
         continue
       }
 
-      // Saves from the first campaign stored one firmware id per main system.
       const migrated = legacySystemFirmware.get(value)
       if (migrated) firmware.push(migrated)
     }

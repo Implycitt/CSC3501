@@ -24,9 +24,6 @@ interface LevelSelectProps {
   logUnreadCount: number
   logRecoveredCount: number
   onOpenLog: () => void
-  onOpenManual: () => void
-  showManualCue: boolean
-  onDismissManualCue: () => void
   onSelectSystem: (systemId: string) => void
   onSelectStage: (stageId: string) => void
 }
@@ -192,9 +189,6 @@ export default function LevelSelect({
   logUnreadCount,
   logRecoveredCount,
   onOpenLog,
-  onOpenManual,
-  showManualCue,
-  onDismissManualCue,
   onSelectSystem,
   onSelectStage,
 }: LevelSelectProps) {
@@ -438,30 +432,6 @@ export default function LevelSelect({
         </div>
       </nav>
 
-      <div className="deck-manual-tools">
-        {showManualCue && (
-          <aside className="deck-manual-cue" aria-label="Field manual introduction">
-            <div className="deck-manual-cue-head">
-              <span>New reference</span>
-              <button
-                type="button"
-                className="deck-manual-cue-close"
-                onClick={onDismissManualCue}
-                aria-label="Dismiss manual introduction"
-              >
-                ×
-              </button>
-            </div>
-            <p>
-              Open the field manual for code and circuit reference. It stays available here and in every stage header.
-            </p>
-          </aside>
-        )}
-        <button type="button" className="deck-manual-button" onClick={onOpenManual}>
-          <span>Manual</span>
-          <span>Code / circuits</span>
-        </button>
-      </div>
     </div>
   )
 }

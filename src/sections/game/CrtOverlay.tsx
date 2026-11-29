@@ -211,8 +211,6 @@ function supportsBackdropWarp(): boolean {
   )
 }
 
-// The displacement is in CSS pixels, so a fixed scale makes the effect look
-// violent in a narrow preview pane and almost invisible on a wide monitor.
 function displacementScale(): number {
   if (typeof window === 'undefined') return 96
   return Math.round(Math.min(120, Math.max(56, Math.min(window.innerWidth, window.innerHeight) * 0.14)))
@@ -226,8 +224,6 @@ export default function CrtOverlay() {
   const [warpScale] = useState(displacementScale)
   const [warpActive] = useState(() => Boolean(warpMap) && supportsBackdropWarp())
 
-  // Browsers without SVG backdrop filters (WebKit, Firefox) still get a CRT
-  // bend on the deck drawing through a regular SVG filter.
   useEffect(() => {
     const root = document.documentElement
     root.classList.toggle('crt-fallback', !warpActive)

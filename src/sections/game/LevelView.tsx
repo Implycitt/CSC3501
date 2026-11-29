@@ -3,6 +3,7 @@ import UiSection from '../ui/UiSection.tsx'
 import TerminalConsole from './TerminalConsole.tsx'
 import type { ManualTab } from './FieldManual.tsx'
 import MissionIntro from './MissionIntro.tsx'
+import AudioControls from './AudioControls.tsx'
 import type { StageStatus } from '../../game/campaign.ts'
 import { missionIntroLines, type Chapter } from '../../game/narrative.ts'
 import type { SystemStage } from '../../game/ship.ts'
@@ -202,6 +203,7 @@ export default function LevelView({
                 <UiSection
                   key={stage.id}
                   focusSectionId={stage.sectionId}
+                  benchCode={stage.code}
                   onSectionComplete={onSectionComplete}
                   onOpenManual={onOpenManual}
                 />
@@ -234,6 +236,10 @@ export default function LevelView({
             <p className="exit-copy">
               Return to the deck plan? The panel keeps its current wiring, inputs, and clock count.
             </p>
+            <div className="exit-audio">
+              <p className="hud-label">Audio</p>
+              <AudioControls inline />
+            </div>
             <div className="exit-actions">
               <button ref={stayRef} type="button" className="btn" onClick={() => setExitOpen(false)}>
                 Stay

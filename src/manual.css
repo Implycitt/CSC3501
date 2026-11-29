@@ -1,4 +1,3 @@
-/* Field manual ---------------------------------------------------------- */
 
 .field-manual-scrim {
   z-index: 80;
@@ -325,7 +324,6 @@
   font-size: 11.5px;
 }
 
-/* Parts reference ------------------------------------------------------- */
 
 .manual-parts {
   display: grid;

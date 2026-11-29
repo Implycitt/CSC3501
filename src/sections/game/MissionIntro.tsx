@@ -23,6 +23,7 @@ export default function MissionIntro({
 }: MissionIntroProps) {
   const [step, setStep] = useState(0)
   const last = step >= lines.length - 1
+  const brief = step > 0
   const advance = () => {
     if (last) onBegin()
     else setStep((current) => current + 1)
@@ -38,12 +39,16 @@ export default function MissionIntro({
       >
         <header className="mission-intro-head">
           <span className="mission-intro-source">
-            <span className="mira-sigil" aria-hidden="true">
-              M
+            <span className={`mira-sigil${brief ? ' is-brief' : ''}`} aria-hidden="true">
+              {brief ? 'WO' : 'M'}
             </span>
             <span>
-              <span className="mission-intro-name">{SHIP_INTELLIGENCE}</span>
-              <span className="mission-intro-role">Pre-procedure transmission</span>
+              <span className="mission-intro-name">
+                {brief ? 'BAY WORK ORDER' : SHIP_INTELLIGENCE}
+              </span>
+              <span className="mission-intro-role">
+                {brief ? 'Text brief / read before procedure' : 'Pre-procedure transmission'}
+              </span>
             </span>
           </span>
           <span className="mission-intro-chapter">
@@ -59,7 +64,9 @@ export default function MissionIntro({
         <ol className="mission-intro-lines" aria-live="polite">
           {lines.slice(0, step + 1).map((line, index) => (
             <li key={line} className={index === step ? 'is-current' : ''}>
-              <span className="mission-intro-speaker">{SHIP_INTELLIGENCE}</span>
+              <span className="mission-intro-speaker">
+                {index === 0 ? SHIP_INTELLIGENCE : 'BRIEF'}
+              </span>
               <p>{line}</p>
             </li>
           ))}
@@ -78,7 +85,7 @@ export default function MissionIntro({
             Skip
           </button>
           <button type="button" autoFocus className="btn btn-live" onClick={advance}>
-            {last ? 'Begin procedure' : 'Next transmission'}
+            {last ? 'Begin procedure' : step === 0 ? 'Read work order' : 'Next transmission'}
           </button>
         </div>
       </div>
