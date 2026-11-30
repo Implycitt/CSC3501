@@ -4,7 +4,7 @@
 
 A browser based educational game for **CSC 3501**.
 
-Carson, Hudson, Katlin, Lydia, Quentin Bordelon
+Carson Bourgeois, Hudson Vu, Katlin Ramirez, Lydia Woldemichael, Quentin Bordelon
 
 ![ISV Meridian key art](thumbnail.png)
 
@@ -13,6 +13,7 @@ Carson, Hudson, Katlin, Lydia, Quentin Bordelon
 ## What is this game!?
 
 ISV Meridian is an educational game designed to teach computer science students the inner workings of circuits and their interactions with 16 bit assembly code. Here you mysteriously awake alone on a ship and have to make your way through fixing all subsystems and piece together what happened to the rest of the crew.
+
 
 ## Development
 
@@ -24,9 +25,11 @@ ISV Meridian is an educational game designed to teach computer science students 
 
 The game's development was broken up into different aspects. The main components were the UI, the Component/Assembler aspect, and the story components. There was a lot of iteration with the components and what to do with them. The game is built with Typescript, Tailwindcss, ReactJS and uses Bun. 
 
+
 ## Educational Purpose
 
 The educational purpose of the game is to teach computer science students about fundamental components behind the circuits that power computers as well as introduce 16 bit assembly. The idea behind ISV Meridian is to bridge the gap between the two and show how they interact. 
+
 
 ## How do I play??
 
