@@ -58,7 +58,7 @@ import {
   type StoryProgress,
 } from '../../game/story.ts'
 import { endingCues } from '../../game/audio.ts'
-import { getAudioSnapshot, playVoiceCue, unlockAudio } from '../../game/audioEngine.ts'
+import { getAudioSnapshot, playVoiceCue, stopVoice, unlockAudio } from '../../game/audioEngine.ts'
 import { TUTORIAL_SECTIONS } from '../../tutorial/index.ts'
 import { isSectionComplete, loadProgress } from '../../tutorial/progress.ts'
 
@@ -174,7 +174,7 @@ export default function Game() {
   }, [])
 
   const revealBeat = useCallback(
-    (beat: StoryBeat | undefined) => {
+    (beat: StoryBeat | undefined, silent = false) => {
       if (!beat || storyRef.current.seenBeatIds.includes(beat.id)) return
       commitStory(markBeatSeen(storyRef.current, beat.id))
       messageId.current += 1
@@ -186,8 +186,10 @@ export default function Game() {
         chapterId: beat.chapterId,
       }
       setMessages((current) => [...current, message])
-      const urgent = beat.trigger === 'stage-open' || beat.trigger === 'first-fail'
-      playVoiceCue(beat.id, urgent ? 'interrupt' : 'queue')
+      if (!silent) {
+        const urgent = beat.trigger === 'stage-open' || beat.trigger === 'first-fail'
+        playVoiceCue(beat.id, urgent ? 'interrupt' : 'queue')
+      }
       if (beat.trigger === 'first-fail') setTransmission(message)
     },
     [commitStory],
@@ -211,7 +213,10 @@ export default function Game() {
 
   useEffect(() => {
     if (!deckScreenOpen || bootOpen) return
-    revealBeat(stageOpenBeat('lss-relay'))
+    // The deck already shows the opening line; do not start narration just
+    // because the boot panel closed. The explicit Play transmission button
+    // remains the only way to start the opening voice clip.
+    revealBeat(stageOpenBeat('lss-relay'), true)
   }, [deckScreenOpen, bootOpen, revealBeat])
 
   const dismissTransmission = useCallback(() => setTransmission(null), [])
@@ -232,7 +237,9 @@ export default function Game() {
   )
 
   const handleStageOpen = (stageId: string) => {
-    revealBeat(stageOpenBeat(stageId))
+    // The intro overlay owns the MIRA voice cue, so the beat is logged here
+    // without starting narration for stages that have no intro.
+    revealBeat(stageOpenBeat(stageId), true)
   }
 
   const handleFirstFail = (stageId: string) => {
@@ -271,7 +278,6 @@ export default function Game() {
   }
 
   const handleBegin = () => {
-    if (!bootVoicePlayed.current) playOpeningVoice()
     const next = markIntroSeen(campaign)
     commitCampaign(next)
     setBootOpen(false)
@@ -286,6 +292,7 @@ export default function Game() {
 
     const statuses = stageStatuses(system, repairedSections, campaign)
     const stage = statuses.find((status) => !status.completed && status.unlocked)?.stage ?? system.stages[system.stages.length - 1]
+    stopVoice()
     setEscOpen(false)
     setActiveSystemId(system.id)
     setActiveStageId(stage.id)
@@ -298,6 +305,7 @@ export default function Game() {
 
     if (deckScreenOpen) setRestoredStageIds([])
 
+    stopVoice()
     setEscOpen(false)
     setActiveSystemId(system.id)
     setActiveStageId(stage.id)
@@ -433,6 +441,7 @@ export default function Game() {
           manualOpen={manual !== null}
           onOpenManual={openManual}
           onBack={() => {
+            stopVoice()
             setActiveSystemId(null)
             setActiveStageId(null)
           }}

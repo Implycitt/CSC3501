@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Chapter } from '../../game/narrative.ts'
+import { stageOpenBeat } from '../../game/narrative.ts'
+import { playVoiceCue, unlockAudio } from '../../game/audioEngine.ts'
 import { SHIP_INTELLIGENCE, type SystemStage } from '../../game/ship.ts'
 
 interface MissionIntroProps {
@@ -22,8 +24,15 @@ export default function MissionIntro({
   onBegin,
 }: MissionIntroProps) {
   const [step, setStep] = useState(0)
+  const openingCue = stageOpenBeat(stage.id)?.id
   const last = step >= lines.length - 1
   const brief = step > 0
+
+  useEffect(() => {
+    if (!openingCue) return
+    unlockAudio()
+    playVoiceCue(openingCue, 'interrupt')
+  }, [openingCue])
   const advance = () => {
     if (last) onBegin()
     else setStep((current) => current + 1)

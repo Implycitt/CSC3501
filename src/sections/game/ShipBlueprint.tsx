@@ -2,6 +2,8 @@ export interface BlueprintSystemState {
   online: boolean
   priority: boolean
   unlocked: boolean
+  completed?: number
+  total?: number
 }
 
 interface ShipBlueprintProps {
@@ -201,6 +203,27 @@ export default function ShipBlueprint({
         <clipPath id="bp-hull-clip">
           <path d={HULL_PATH} />
         </clipPath>
+        {systemStates.map((state, index) => {
+          if (!state || state.online || !state.total) return null
+          const fraction = Math.max(0, Math.min(1, (state.completed ?? 0) / state.total))
+          const connection = CONNECTIONS[index]
+          return (
+            <linearGradient
+              key={`repair-gradient-${index}`}
+              id={`bp-repair-${index}`}
+              gradientUnits="userSpaceOnUse"
+              x1="250"
+              x2="650"
+              y1={connection.y}
+              y2={connection.y}
+            >
+              <stop offset="0" stopColor="var(--palette-phosphor)" />
+              <stop offset={fraction} stopColor="var(--palette-phosphor)" />
+              <stop offset={fraction} stopColor="var(--palette-amber)" stopOpacity="0.18" />
+              <stop offset="1" stopColor="var(--palette-amber)" stopOpacity="0.18" />
+            </linearGradient>
+          )
+        })}
       </defs>
 
       <g className="bp-ship">
@@ -654,13 +677,31 @@ export default function ShipBlueprint({
         <g className="bp-deck-bands" clipPath="url(#bp-hull-clip)">
           {CONNECTIONS.map((connection, index) => {
             const state = systemStates[index]
-            if (!state || (!state.online && !state.priority)) return null
+            const completed = state?.completed ?? 0
+            const total = state?.total ?? 0
+            const fraction = total > 0 ? Math.min(1, completed / total) : 0
+            if (!state || (completed === 0 && !state.priority)) return null
             return (
               <g
                 key={`band-${connection.y}`}
-                className={`bp-deck-band${state.online ? ' is-online' : ' is-priority'}`}
+                className={`bp-deck-band${state.online ? ' is-online' : completed > 0 ? ' is-partial' : ' is-priority'}`}
               >
-                <path d={`M250 ${connection.y}H650`} className="bp-deck-band-line" />
+                {!state.online && completed > 0 && (
+                  <path d={`M250 ${connection.y}H650`} className="bp-repair-glow" />
+                )}
+                <path
+                  d={`M250 ${connection.y}H650`}
+                  className="bp-deck-band-line"
+                  style={!state.online && completed > 0 ? { stroke: `url(#bp-repair-${index})` } : undefined}
+                />
+                {!state.online && completed > 0 && (
+                  <circle
+                    cx={250 + 400 * fraction}
+                    cy={connection.y}
+                    r="3.8"
+                    className="bp-repair-front"
+                  />
+                )}
                 <circle cx="450" cy={connection.y} r="3.4" className="bp-deck-band-node" />
               </g>
             )
@@ -704,6 +745,15 @@ export default function ShipBlueprint({
           const lit = index === hoveredIndex || Boolean(state?.online || state?.priority)
           return (
             <g key={connection.y} opacity={lit ? 1 : 0.64}>
+              {state && !state.online && state.unlocked && (state.total ?? 0) > 0 && (
+                <g
+                  className={`bp-fault-mark${state.priority ? ' is-priority' : ''}`}
+                  opacity={0.2 + 0.5 * (1 - (state.completed ?? 0) / (state.total ?? 1))}
+                >
+                  <path d={`M${cx - 16} ${cy - 10}l7 4l-4 6l9 2`} />
+                  <path d={`M${cx + 8} ${cy + 9}l-4 5m7 -2l-3 4`} />
+                </g>
+              )}
               {state?.priority && (
                 <g className="bp-anchor-reticle" aria-hidden="true">
                   <circle cx={cx} cy={cy} r="20" />
@@ -713,6 +763,25 @@ export default function ShipBlueprint({
               <circle cx={cx} cy={cy} r="11" stroke={color} strokeWidth="1.2" fill="var(--palette-base)" />
               <circle cx={cx} cy={cy} r="3" fill={color} stroke="none" />
               <path d={`M${cx - 17} ${cy}H${cx - 11}M${cx + 11} ${cy}H${cx + 17}M${cx} ${cy - 17}V${cy - 11}M${cx} ${cy + 11}V${cy + 17}`} stroke={color} strokeWidth="1.2" />
+              {state && (state.total ?? 0) > 0 && (
+                <g
+                  className={`bp-repair-pips${state.online ? ' is-online' : (state.completed ?? 0) > 0 ? ' is-partial' : ''}`}
+                  transform={`translate(${cx - ((state.total ?? 0) * 8 - 3) / 2}, ${cy + 23})`}
+                  aria-hidden="true"
+                >
+                  {Array.from({ length: state.total ?? 0 }, (_, pip) => (
+                    <rect
+                      key={pip}
+                      x={pip * 8}
+                      y="0"
+                      width="5"
+                      height="3.6"
+                      rx="0.6"
+                      className={pip < (state.completed ?? 0) ? 'is-done' : 'is-open'}
+                    />
+                  ))}
+                </g>
+              )}
               <text
                 x={connection.labelAt[0]}
                 y={connection.labelAt[1]}

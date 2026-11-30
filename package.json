@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint",
-    "test": "bun test",
+    "lint": "oxlint src tests scripts",
+    "test": "bun test tests",
     "preview": "vite preview"
   },
   "dependencies": {

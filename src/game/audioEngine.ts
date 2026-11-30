@@ -219,7 +219,7 @@ function syncDuck(): void {
 
 
 function pumpVoice(): void {
-  if (!context || activeVoice || snapshot.muted) return
+  if (!context || activeVoice || snapshot.muted || snapshot.voice <= 0) return
 
   while (voiceQueue.length > 0) {
     const key = voiceQueue.shift() as string
@@ -262,14 +262,15 @@ function pumpVoice(): void {
 }
 
 export function playVoiceCue(key: string, mode: VoiceMode = 'queue'): void {
-  if (typeof window === 'undefined' || snapshot.muted) return
+  if (typeof window === 'undefined' || snapshot.muted || snapshot.voice <= 0) return
+  if (!context) return
 
   const now = Date.now()
   const previous = lastCueAt.get(key) ?? 0
   if (now - previous < 800) return
   lastCueAt.set(key, now)
 
-  if (context && context.state === 'suspended') void context.resume()
+  if (context.state === 'suspended') void context.resume()
 
   if (mode === 'interrupt') {
     voiceQueue.length = 0
@@ -282,6 +283,15 @@ export function playVoiceCue(key: string, mode: VoiceMode = 'queue'): void {
 
   voiceQueue.push(key)
   pumpVoice()
+}
+
+export function stopVoice(): void {
+  voiceQueue.length = 0
+  if (activeVoice) {
+    activeVoice.el.pause()
+    activeVoice = null
+  }
+  syncDuck()
 }
 
 
@@ -364,10 +374,7 @@ function applyPrefs(): void {
   }
   if (activeVoice) activeVoice.el.volume = snapshot.muted ? 0 : snapshot.voice
 
-  if (snapshot.muted) {
-    voiceQueue.length = 0
-    syncDuck()
-  }
+  if (snapshot.muted || snapshot.voice <= 0) stopVoice()
 }
 
 export function setAudioPrefs(
@@ -400,8 +407,17 @@ export function unlockAudio(): void {
   pumpVoice()
 }
 
+function handleVisibilityChange(): void {
+  if (document.visibilityState === 'hidden') stopVoice()
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+}
+
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
+    document.removeEventListener('visibilitychange', handleVisibilityChange)
     if (scheduler !== null) window.clearInterval(scheduler)
     scheduler = null
     if (activeVoice) activeVoice.el.pause()

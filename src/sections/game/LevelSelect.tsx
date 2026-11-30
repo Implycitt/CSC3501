@@ -340,6 +340,8 @@ export default function LevelSelect({
             online: status.completed === status.total,
             priority: objective?.system.id === status.system.id,
             unlocked: status.unlocked,
+            completed: status.completed,
+            total: status.total,
           }))}
           onHoverConnection={setHoveredIndex}
         />

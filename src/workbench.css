@@ -1511,6 +1511,45 @@
   filter: drop-shadow(0 0 4px rgb(105 183 182 / 0.65));
 }
 
+.wire-delete {
+  cursor: pointer;
+  outline: none;
+  pointer-events: all;
+}
+
+.wire-delete-hit {
+  fill: transparent;
+}
+
+.wire-delete-face {
+  fill: var(--palette-base);
+  stroke: var(--palette-ink-danger);
+  stroke-width: 1.2;
+}
+
+.wire-delete-mark {
+  fill: var(--palette-ink-danger);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.wire-delete:hover .wire-delete-face,
+.wire-delete:focus-visible .wire-delete-face {
+  fill: var(--palette-ink-danger);
+}
+
+.wire-delete:hover .wire-delete-mark,
+.wire-delete:focus-visible .wire-delete-mark {
+  fill: var(--palette-base);
+}
+
+.wire-delete:focus-visible .wire-delete-face {
+  stroke: var(--palette-ink-strong);
+  stroke-width: 2;
+}
+
 .part-ghost {
   position: absolute;
   z-index: 4;
@@ -2028,10 +2067,10 @@
   left: 50%;
   z-index: 1;
   display: flex;
-  width: 220px;
+  width: 250px;
   flex-direction: column;
   align-items: center;
-  gap: 11px;
+  gap: 8px;
   translate: -50% -50%;
   color: rgb(143 185 191 / 0.55);
   font-size: 9px;
@@ -2170,21 +2209,31 @@
 
 .bench-empty-plate {
   display: grid;
-  width: 156px;
-  height: 96px;
+  width: auto;
+  height: auto;
+  gap: 9px;
   place-items: center;
-  border: 1px dashed rgb(105 183 182 / 0.28);
-  border-radius: 5px;
-  background: rgb(3 18 24 / 0.22);
-  color: rgb(143 185 191 / 0.5);
+  border: 0;
+  background: none;
+  color: rgb(143 185 191 / 0.58);
   font-size: 9px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
+}
+
+.bench-empty-plate span::before,
+.bench-empty-plate span::after {
+  content: '[';
+  color: rgb(105 183 182 / 0.34);
+}
+
+.bench-empty-plate span::after {
+  content: ']';
 }
 
 .bench-empty-plate i {
-  width: 38px;
+  width: 76px;
   height: 1px;
-  background: rgb(105 183 182 / 0.25);
+  background: linear-gradient(90deg, transparent, rgb(105 183 182 / 0.4), transparent);
 }
 
 .bench-empty em {

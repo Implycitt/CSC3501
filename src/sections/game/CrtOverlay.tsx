@@ -3,9 +3,6 @@ import { useEffect, useRef, useState } from 'react'
 const WARP_MAP_SIZE = 256
 const WARP_FILTER_ID = 'crt-screen-warp'
 const CONTENT_FILTER_ID = 'crt-content-warp'
-const LENS_MAP_SIZE = 192
-const LENS_FILTER_ID = 'crt-pointer-lens'
-const LENS_SIZE = 240
 
 const CRT_SHADER = `
 struct Uniforms {
@@ -165,45 +162,6 @@ function createWarpMap(): string {
   return canvas.toDataURL('image/png')
 }
 
-function createLensMap(): string {
-  const canvas = document.createElement('canvas')
-  canvas.width = LENS_MAP_SIZE
-  canvas.height = LENS_MAP_SIZE
-
-  const context = canvas.getContext('2d')
-  if (!context) return ''
-
-  const image = context.createImageData(LENS_MAP_SIZE, LENS_MAP_SIZE)
-  const half = (LENS_MAP_SIZE - 1) / 2
-
-  for (let y = 0; y < LENS_MAP_SIZE; y += 1) {
-    for (let x = 0; x < LENS_MAP_SIZE; x += 1) {
-      const nx = (x - half) / half
-      const ny = (y - half) / half
-      const radius = Math.hypot(nx, ny)
-      const index = (y * LENS_MAP_SIZE + x) * 4
-
-      if (radius >= 1 || radius < 0.0001) {
-        image.data[index] = 128
-        image.data[index + 1] = 128
-        image.data[index + 2] = 128
-        image.data[index + 3] = 255
-        continue
-      }
-
-      const falloff = (1 - radius) * (1 - radius)
-      const offset = falloff * 0.55 * 127
-      image.data[index] = Math.round(128 - (nx / radius) * offset)
-      image.data[index + 1] = Math.round(128 - (ny / radius) * offset)
-      image.data[index + 2] = 128
-      image.data[index + 3] = 255
-    }
-  }
-
-  context.putImageData(image, 0, 0)
-  return canvas.toDataURL('image/png')
-}
-
 function supportsBackdropWarp(): boolean {
   return (
     CSS.supports('backdrop-filter', `url(#${WARP_FILTER_ID})`) ||
@@ -218,9 +176,7 @@ function displacementScale(): number {
 
 export default function CrtOverlay() {
   const shaderRef = useRef<HTMLCanvasElement>(null)
-  const lensRef = useRef<HTMLDivElement>(null)
   const [warpMap] = useState(createWarpMap)
-  const [lensMap] = useState(createLensMap)
   const [warpScale] = useState(displacementScale)
   const [warpActive] = useState(() => Boolean(warpMap) && supportsBackdropWarp())
 
@@ -229,45 +185,6 @@ export default function CrtOverlay() {
     root.classList.toggle('crt-fallback', !warpActive)
     return () => root.classList.remove('crt-fallback')
   }, [warpActive])
-
-  useEffect(() => {
-    const lens = lensRef.current
-    if (!lens) return
-
-    let pointerX = 0
-    let pointerY = 0
-    let visible = false
-
-    const hide = () => {
-      visible = false
-      lens.classList.remove('is-visible')
-    }
-
-    const followPointer = (event: PointerEvent) => {
-      if (event.pointerType === 'touch') {
-        hide()
-        return
-      }
-
-      pointerX = event.clientX
-      pointerY = event.clientY
-      if (!visible) {
-        visible = true
-        lens.classList.add('is-visible')
-      }
-      lens.style.transform = `translate3d(${pointerX - LENS_SIZE / 2}px, ${pointerY - LENS_SIZE / 2}px, 0)`
-    }
-
-    window.addEventListener('pointermove', followPointer, { passive: true })
-    window.addEventListener('blur', hide)
-    document.documentElement.addEventListener('pointerleave', hide)
-
-    return () => {
-      window.removeEventListener('pointermove', followPointer)
-      window.removeEventListener('blur', hide)
-      document.documentElement.removeEventListener('pointerleave', hide)
-    }
-  }, [])
 
   useEffect(() => {
     const canvas = shaderRef.current
@@ -421,29 +338,9 @@ export default function CrtOverlay() {
               yChannelSelector="G"
             />
           </filter>
-          <filter
-            id={LENS_FILTER_ID}
-            x="-20%"
-            y="-20%"
-            width="140%"
-            height="140%"
-            colorInterpolationFilters="sRGB"
-          >
-            {lensMap && (
-              <feImage href={lensMap} preserveAspectRatio="none" result="lens-map" />
-            )}
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="lens-map"
-              scale="74"
-              xChannelSelector="R"
-              yChannelSelector="G"
-            />
-          </filter>
         </defs>
       </svg>
       <div className={`crt-warp${warpActive ? ' is-active' : ''}`} aria-hidden="true" />
-      <div ref={lensRef} className="crt-lens" aria-hidden="true" />
       <canvas ref={shaderRef} className="crt-shader" aria-hidden="true" />
       <div className="crt-glitch" aria-hidden="true" />
     </>

@@ -33,11 +33,6 @@ export default function BootOverlay({
   const audioOff = audio.muted || audio.voice === 0
   const audioStatus = audio.muted ? 'Muted' : audio.voice === 0 ? 'Voice off' : 'Audio on'
 
-  const startOpening = (event: { target: EventTarget | null }) => {
-    if ((event.target as Element | null)?.closest?.('.boot-audio-state')) return
-    onPlayOpening()
-  }
-
   const toggleAudio = () => {
     unlockAudio()
     if (audioOff) {
@@ -45,7 +40,6 @@ export default function BootOverlay({
         muted: false,
         ...(audio.voice === 0 ? { voice: DEFAULT_AUDIO.voice } : {}),
       })
-      onPlayOpening()
       return
     }
     setAudioPrefs({ muted: true })
@@ -73,8 +67,6 @@ export default function BootOverlay({
         aria-labelledby="boot-title"
         aria-busy={exiting}
         className="modal-card boot-card mission-panel"
-        onPointerDown={startOpening}
-        onKeyDown={startOpening}
       >
         <p className="hud-label">Emergency relay // cold boot</p>
         <h2 id="boot-title">{SHIP_NAME}</h2>

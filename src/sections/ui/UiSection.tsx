@@ -30,8 +30,6 @@ import {
 } from './geometry.ts'
 import { advance, createSim, type Sim } from './simulator.ts'
 import PartShape from './PartShape.tsx'
-import PartGlyph from './skins/PartGlyph.tsx'
-import { accentClass, skinFor } from './skins/index.ts'
 import IoNode from './IoNode.tsx'
 import WireLayer from './WireLayer.tsx'
 import Palette from './Palette.tsx'
@@ -494,8 +492,18 @@ function Build({ focusSectionId, benchCode, onSectionComplete, onOpenManual }: U
 
   const removeWire = (wire: Wire) => {
     setSelected(null)
+    setSelectedPart(null)
     playBenchCue('remove')
-    commit({ ...circuit, wires: circuit.wires.filter((candidate) => candidate !== wire) })
+    commit({
+      ...circuit,
+      wires: circuit.wires.filter((candidate) => candidate.from !== wire.from || candidate.to !== wire.to),
+    })
+  }
+
+  const selectWire = (wire: Wire) => {
+    setSelectedPart(null)
+    setDrag(null)
+    setSelected(wire)
   }
 
   const resetBay = () => {
@@ -638,13 +646,6 @@ function Build({ focusSectionId, benchCode, onSectionComplete, onOpenManual }: U
   const parts = allComponents()
   const selectedPartDef = circuit.parts.find((part) => part.uid === selectedPart)
   const preferred = (activeSection ?? focusedSection)?.components ?? []
-  const emptyPartId = preferred[0]
-  const emptyPart = emptyPartId ? getComponent(emptyPartId) : undefined
-  const emptySkin = emptyPartId ? skinFor(emptyPartId) : null
-  const emptyPorts = emptyPartId ? portsOf(emptyPartId) : undefined
-  const emptyRows = emptyPorts
-    ? Math.max(emptyPorts.inputs.length, emptyPorts.outputs.length, 1)
-    : 0
   const baseParts = parts
     .filter(
       (component) =>
@@ -801,42 +802,11 @@ function Build({ focusSectionId, benchCode, onSectionComplete, onOpenManual }: U
 
             {circuit.parts.length === 0 && !paletteGhost && (
               <div className="bench-empty" aria-hidden="true">
-                {emptyPart && emptySkin ? (
-                  <div
-                    className={`bench-empty-part ${accentClass(emptySkin.accent)}`}
-                    style={{ height: emptyPartId ? partHeight(emptyPartId) : undefined }}
-                  >
-                    <i className="bench-empty-strip" />
-                    <div className="bench-empty-head">
-                      <PartGlyph
-                        glyph={emptySkin.glyph}
-                        image={emptySkin.image}
-                        className="bench-empty-glyph"
-                      />
-                      <span>{emptyPart.name}</span>
-                      <i className="bench-empty-lamp" />
-                    </div>
-                    {Array.from({ length: emptyRows }, (_, row) => {
-                      const input = emptyPorts?.inputs[row]
-                      const output = emptyPorts?.outputs[row]
-                      return (
-                        <div className="bench-empty-row" key={row}>
-                          {input && <i className="bench-empty-port is-in" />}
-                          {input && <span className="bench-empty-label is-in">{input}</span>}
-                          {output && <i className="bench-empty-port is-out" />}
-                          {output && <span className="bench-empty-label is-out">{output}</span>}
-                        </div>
-                      )
-                    })}
-                    <span className="bench-empty-note">seat here</span>
-                  </div>
-                ) : (
-                  <div className="bench-empty-plate">
-                    <span>Empty bay</span>
-                    <i />
-                  </div>
-                )}
-                <em>{emptyPart ? `drag ${emptyPart.name} from the tray` : 'drag a part from the tray'}</em>
+                <div className="bench-empty-plate">
+                  <span>Empty bay</span>
+                  <i />
+                </div>
+                <em>drag a part from the tray, or tap + to seat it</em>
               </div>
             )}
 
@@ -848,7 +818,8 @@ function Build({ focusSectionId, benchCode, onSectionComplete, onOpenManual }: U
               snapAt={wireSnap}
               traceNet={traceNet}
               onTrace={setTraceNet}
-              onSelect={setSelected}
+              onSelect={selectWire}
+              onRemove={removeWire}
               onEdit={editWire}
             />
 

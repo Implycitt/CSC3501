@@ -28,6 +28,7 @@ export const TERMINAL_TASKS: TerminalTask[] = [
       '; LSS-04 // SCRUBBER INTERLOCK',
       '; ax = relay A, bx = relay B',
       '; [0x40] = bridge latch mirror',
+      '; Keep bx intact. The starter below copies bx; fix it in place.',
       'mov ax, bx',
       '',
       'hlt',
